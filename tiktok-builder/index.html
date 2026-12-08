@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brown Mountain Story Reels</title>
+<meta name="claude:search" content="A phone-first video builder that turns clips picked from your camera roll into vertical 9:16 TikTok and Reels videos. Choose a story template, match clips to each beat, edit the on-screen text, preview it live and save the finished video with a ready-to-paste caption and hashtags. Looks like a phone preview above a short storyboard of scenes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, excited, real. A resort owner showing you their favorite place, not an ad agency.
+   IDEA: a creekside storyboard. Each scene is a card on the bank; the phone is the finished reel.
+   PICTURE: the live 9:16 phone preview, big and first, playing the story you are building.
+   COLOUR and TYPE: deep creek teal ground, river-mist white, golden hour accent. Gloock for names, Manrope for everything else.
+   LAYOUT: one column on phones (phone, story picker, clips, scenes, export). Two columns above 900px: phone sticky left, build steps right. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f7f5,#0c2226);--ink:light-dark(#10292d,#e8f0ee);--soft:light-dark(#4f6b6c,#a7bfbc);
+--card:light-dark(#ffffff,#123239);--line:light-dark(#d5e1de,#24494f);--creek:#12454d;--gold:#f0a830;--goldink:#3a2400}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--creek);color:#eef6f4;padding:22px max(5vw,16px) 26px}
+header h1{font:400 clamp(32px,6vw,48px)/1.05 Gloock,Georgia,serif;margin:0;text-wrap:balance}
+header p{margin:8px 0 0;max-width:60ch;color:#cfe2de}
+main{display:grid;gap:28px;padding:24px max(5vw,16px) 60px;max-width:1240px;margin:auto}
+@media(min-width:900px){main{grid-template-columns:minmax(0,400px) minmax(0,1fr);align-items:start}.stage{position:sticky;top:16px}}
+.phone{background:#000;border-radius:34px;padding:10px;box-shadow:0 18px 40px -18px #0009,inset 0 0 0 2px #2a2a2a;max-width:380px;margin:auto}
+.phone canvas{display:block;width:100%;aspect-ratio:9/16;border-radius:26px;background:#0b1b1e}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stage .row{justify-content:center;margin-top:14px}
+button,.btn{font:700 16px Manrope,sans-serif;min-height:44px;padding:10px 18px;border-radius:999px;border:2px solid var(--creek);background:transparent;color:var(--ink);cursor:pointer}
+:root:not([data-theme=light]) button{border-color:light-dark(var(--creek),#5c8f95)}
+button.main,.btn.main{background:var(--gold);border-color:var(--gold);color:var(--goldink)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,label.btn:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+h2{font:400 26px/1.1 Gloock,Georgia,serif;margin:0 0 4px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.step+.step{margin-top:18px}
+.hint{color:var(--soft);font-size:14px;margin:0 0 12px}
+.stories{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.story{flex:0 0 220px;scroll-snap-align:start;text-align:left;border-radius:14px;border:2px solid var(--line);padding:12px 14px;background:transparent;font-weight:500;line-height:1.35}
+.story b{display:block;font-size:17px;margin-bottom:4px}
+.story[aria-pressed=true]{border-color:var(--gold);background:light-dark(#fff6e3,#2a3a2a)}
+.clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:12px}
+.clip{position:relative;border-radius:12px;overflow:hidden;background:#0b1b1e;aspect-ratio:9/16}
+.clip img{width:100%;height:100%;object-fit:cover;display:block}
+.clip span{position:absolute;left:4px;right:4px;bottom:4px;background:#000a;color:#fff;font-size:13px;border-radius:8px;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clip em{position:absolute;top:4px;left:4px;background:var(--gold);color:var(--goldink);font:800 13px Manrope;font-style:normal;border-radius:8px;padding:1px 7px}
+.scene{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.scene:first-child{border-top:0}
+.scene .th{width:64px;aspect-ratio:9/16;border-radius:10px;background:#0b1b1e center/cover}
+.scene textarea{width:100%;font:600 16px/1.35 Manrope,sans-serif;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:transparent;color:var(--ink);resize:vertical;min-height:48px}
+.scene .row{margin-top:8px;font-size:14px;color:var(--soft)}
+select,input[type=number]{font:16px Manrope,sans-serif;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--card);color:var(--ink)}
+input[type=number]{width:76px}
+.cap{white-space:pre-wrap;background:light-dark(#eef4f2,#0e2a2f);border-radius:12px;padding:14px;font-size:15px;margin:0 0 10px}
+.status{font-size:14px;color:var(--soft);min-height:1.4em;margin:10px 0 0;text-align:center}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;width:0;background:var(--gold)}
+video.out{width:100%;max-width:260px;border-radius:14px;display:block;margin:12px auto 0;background:#000}
+.tog{display:flex;gap:8px;align-items:center;font-size:15px;min-height:44px}
+.tog input{width:22px;height:22px;accent-color:var(--gold)}
+.note{font-size:13px;color:var(--soft);margin:12px 0 0}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Brown Mountain Story Reels</h1>
+  <p>Pick videos from your camera roll, choose a story, and walk away with a finished vertical video plus a caption that sounds like you.</p>
+</header>
+<main>
+  <section class="stage" aria-label="Preview">
+    <div class="phone"><canvas id="cv" width="1080" height="1920"></canvas></div>
+    <div class="row">
+      <button id="playBtn" class="main" disabled>Play preview</button>
+      <button id="stopBtn" disabled>Stop</button>
+    </div>
+    <p class="status" id="status">Add a few clips to get started.</p>
+  </section>
+
+  <div>
+    <section class="step">
+      <h2>1. Grab your clips</h2>
+      <p class="hint">On your phone this opens your camera roll. Pick 5 to 15 videos. They stay on your phone; nothing gets uploaded.</p>
+      <div class="row">
+        <label class="btn main" for="pick">Choose videos</label>
+        <input id="pick" type="file" accept="video/*" multiple hidden>
+        <button id="aiBtn" hidden>Let Claude sort my clips</button>
+      </div>
+      <div class="clips" id="clips"></div>
+      <p class="note" id="aiNote"></p>
+    </section>
+
+    <section class="step">
+      <h2>2. Pick the story</h2>
+      <p class="hint">Each one is a different slice of what makes Brown Mountain special. Swipe for more.</p>
+      <div class="stories" id="stories"></div>
+    </section>
+
+    <section class="step">
+      <h2>3. Shape each scene</h2>
+      <p class="hint">Clips get matched automatically. Swap any clip, change the words, or pick where in the clip to start.</p>
+      <div class="row" style="margin-bottom:6px">
+        <label class="tog"><input type="checkbox" id="pill" checked> TikTok style text boxes</label>
+        <label class="tog"><input type="checkbox" id="sound"> Keep original sound</label>
+      </div>
+      <div id="scenes"></div>
+    </section>
+
+    <section class="step">
+      <h2>4. Make the video</h2>
+      <p class="hint">It records in real time, so a 20 second video takes about 20 seconds. Keep this screen open until it finishes.</p>
+      <div class="row"><button id="makeBtn" class="main" disabled>Make my TikTok</button><button id="saveBtn" hidden>Save video</button></div>
+      <div class="bar"><i id="prog"></i></div>
+      <video class="out" id="out" controls playsinline hidden></video>
+      <p class="note" id="saveNote"></p>
+    </section>
+
+    <section class="step">
+      <h2>5. Caption</h2>
+      <p class="hint">Copy it, paste it into TikTok, and add a trending sound in the app.</p>
+      <p class="cap" id="cap"></p>
+      <div class="row"><button id="copyBtn">Copy caption</button><button id="newCapBtn" hidden>Write me a fresh one</button></div>
+    </section>
+  </div>
+</main>
+
+<script>
+{
+const TAGS=['creek','adventure','couple','ceremony','breakfast','cabins','group','scenery'];
+const TAGS_ALL='#brownmountainbeach #wncwedding #northcarolinawedding #adventurewedding #weddingweekend #mountainwedding #weddingvenue';
+const STORIES=[
+ {id:'slow',name:'Time slows down',blurb:'Unplugged on the creek. The feeling, not the features.',
+  scenes:[['POV: you put your phone down for three whole days','scenery',3.2],['No inbox. No traffic. No rush.','creek',2.6],['Just the sound of the creek','creek',2.8],['and the people you love most','group',3],['This is what time feels like when it slows down','couple',3.4]],
+  cap:'We built Brown Mountain for the moments you actually remember. Days on the creek, no rush, and all your people in one place. Come slow down with us.\n\nWhere adventure meets romance.'},
+ {id:'more',name:'More than a wedding',blurb:'The multi day weekend story. Why one day is not enough.',
+  scenes:[['Your wedding should not be over in 6 hours','scenery',3],['So we made it a whole weekend','group',2.8],['Morning paddle with your favorite people','adventure',2.8],['Breakfast in your own private pergola','breakfast',2.8],['Then say I do by the creek','ceremony',3],['It is more than a wedding. It is a memory.','couple',3.4]],
+  cap:'A wedding here is not one rushed day. It is days together on the creek with everyone you love. Paddling, hiking, breakfast in your own pergola, and then the big moment.\n\nIt is more than a wedding. It is a memory.'},
+ {id:'adv',name:'Adventure weekend',blurb:'Fast cuts of everything you can do on site.',
+  scenes:[['Your wedding weekend but make it an adventure','adventure',2.8],['Tubing','creek',1.6],['Kayaking','adventure',1.6],['Canoeing','adventure',1.6],['Paddle boarding','creek',1.6],['Hiking','scenery',1.6],['Then you get married','ceremony',2.6],['Where adventure meets romance','couple',3.2]],
+  cap:'Tubing, kayaking, canoeing, paddle boarding, hiking... and then you get married. Your guests will be talking about this weekend for years.\n\nWhere adventure meets romance.'},
+ {id:'crew',name:'Your whole crew on site',blurb:'Cabins and yards that sleep 85. Everyone together.',
+  scenes:[['What if your whole guest list stayed in one place?','group',3],['Cabins and yards that sleep 85 right on site','cabins',3.2],['No hotel shuttles. No one leaving early.','scenery',2.8],['Just your people, all weekend long','group',3],['Brown Mountain Beach Resort','couple',3]],
+  cap:'Our cabins and yards sleep 85 right on site. That means your people wake up together, hang on the creek together, and celebrate together. No one heads back to a hotel early.\n\nWhere adventure meets romance.'},
+ {id:'unplug',name:'Things you will not need',blurb:'A playful list format. Great hook.',
+  scenes:[['Things you will NOT need at a Brown Mountain wedding:','scenery',3],['Your phone','creek',1.8],['A schedule','creek',1.8],['Things you WILL need:','adventure',2],['A swimsuit','creek',1.8],['Your favorite people','group',2.4],['Where adventure meets romance','couple',3]],
+  cap:'Leave the phone in the cabin. You will not miss it. Bring a swimsuit and your favorite people and let the creek do the rest.\n\nWhere adventure meets romance.'},
+ {id:'bfast',name:'The morning after',blurb:'Private breakfast in your own pergola. Soft and romantic.',
+  scenes:[['The morning after you say I do','scenery',3],['Coffee in your own private pergola','breakfast',3],['Breakfast with a view of the creek','breakfast',3],['Nowhere to be','couple',2.6],['This is the part nobody tells you about','couple',3.2]],
+  cap:'Everyone talks about the wedding day. Nobody talks about the morning after. Private breakfast in your own pergola, coffee by the creek, and absolutely nowhere to be.\n\nWhere adventure meets romance.'}
+];
+const $=s=>document.querySelector(s);
+const cv=$('#cv'),ctx=cv.getContext('2d'),W=1080,H=1920;
+let clips=[],story=STORIES[0],scenes=[],running=false,lastBlob=null,caption='',sample=null,downloads=null,audioCtx=null,audioDest=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const status=t=>$('#status').textContent=t;
+
+function renderStories(){
+  $('#stories').innerHTML=STORIES.map(s=>`<button class="story" data-id="${s.id}" aria-pressed="${s===story}"><b>${esc(s.name)}</b>${esc(s.blurb)}</button>`).join('');
+}
+$('#stories').addEventListener('click',e=>{const b=e.target.closest('.story');if(!b)return;story=STORIES.find(s=>s.id===b.dataset.id);renderStories();buildScenes();});
+
+function buildScenes(){
+  scenes=story.scenes.map(([text,tag,dur])=>({text,tag,dur,clip:null,start:0}));
+  caption=story.cap+'\n\n'+TAGS_ALL;
+  autoAssign();renderScenes();$('#cap').textContent=caption;drawIdle();
+}
+function autoAssign(){
+  if(!clips.length)return;
+  const used=new Map(clips.map(c=>[c.id,0]));
+  for(const sc of scenes){
+    const pool=clips.filter(c=>c.tag===sc.tag);const list=pool.length?pool:clips;
+    list.sort((a,b)=>used.get(a.id)-used.get(b.id));
+    const c=list[0];sc.clip=c.id;
+    sc.start=Math.min(+(used.get(c.id)*sc.dur).toFixed(1),Math.max(0,c.dur-sc.dur));
+    used.set(c.id,used.get(c.id)+1);
+  }
+}
+function renderScenes(){
+  const opts=clips.map((c,i)=>`<option value="${c.id}">Clip ${i+1}${c.tag?' · '+esc(c.tag):''}</option>`).join('');
+  $('#scenes').innerHTML=scenes.map((s,i)=>{const c=clips.find(x=>x.id===s.clip);return `<div class="scene" data-i="${i}">
+   <div class="th" style="${c?`background-image:url(${c.thumb})`:''}"></div>
+   <div><textarea data-k="text" aria-label="Words for scene ${i+1}">${esc(s.text)}</textarea>
+   <div class="row">${clips.length?`<select data-k="clip" aria-label="Clip for scene ${i+1}">${opts}</select>`:'<span>Add clips to fill this scene</span>'}
+   <label>start <input type="number" data-k="start" min="0" step="0.5" value="${s.start}"> s</label>
+   <label>length <input type="number" data-k="dur" min="1" max="10" step="0.2" value="${s.dur}"> s</label></div></div></div>`}).join('');
+  document.querySelectorAll('.scene select').forEach((el,i)=>el.value=scenes[i].clip);
+  const total=scenes.reduce((a,s)=>a+s.dur,0);
+  $('#playBtn').disabled=$('#makeBtn').disabled=!clips.length;
+  if(clips.length)status(`${scenes.length} scenes, about ${Math.round(total)} seconds long.`);
+}
+$('#scenes').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const i=+e.target.closest('.scene').dataset.i;const s=scenes[i];
+  if(k==='text')s.text=e.target.value;else if(k==='clip'){s.clip=e.target.value;renderScenes();}else s[k]=Math.max(k==='dur'?1:0,parseFloat(e.target.value)||0);
+  if(!running)drawScene(i,1);});
+
+function loadClip(file,i){
+  return new Promise(res=>{
+    const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.setAttribute('playsinline','');
+    const c={id:'c'+Date.now()+i,name:file.name,url:URL.createObjectURL(file),el:v,dur:0,thumb:'',tag:'',blob:null};
+    v.src=c.url;
+    v.onloadedmetadata=()=>{c.dur=v.duration||0;v.currentTime=Math.min(1,c.dur/3);};
+    v.onseeked=()=>{v.onseeked=null;const t=document.createElement('canvas');const s=320/Math.max(v.videoWidth,v.videoHeight);t.width=Math.round(v.videoWidth*s);t.height=Math.round(v.videoHeight*s);
+      t.getContext('2d').drawImage(v,0,0,t.width,t.height);c.thumb=t.toDataURL('image/jpeg',.7);t.toBlob(b=>{c.blob=b;res(c);},'image/jpeg',.7);};
+    v.onerror=()=>res(null);setTimeout(()=>res(c.thumb?c:null),15000);
+  });
+}
+$('#pick').addEventListener('change',async e=>{
+  const files=[...e.target.files];if(!files.length)return;status(`Loading ${files.length} clips...`);
+  const got=(await Promise.all(files.map(loadClip))).filter(Boolean);
+  const bad=files.length-got.length;clips=clips.concat(got);renderClips();buildScenes();
+  if(bad)status(`${bad} clip(s) would not open in this browser. Try exporting them as regular video first.`);
+  $('#aiBtn').hidden=!sample||!clips.length;e.target.value='';
+});
+function renderClips(){$('#clips').innerHTML=clips.map((c,i)=>`<div class="clip"><img src="${c.thumb}" alt="Clip ${i+1}"><em>${i+1}</em><span>${esc(c.tag||Math.round(c.dur)+'s')}</span></div>`).join('');}
+
+function cover(v,k){const vw=v.videoWidth,vh=v.videoHeight;if(!vw)return;const s=Math.max(W/vw,H/vh)*k;const w=vw*s,h=vh*s;ctx.drawImage(v,(W-w)/2,(H-h)/2,w,h);}
+function wrap(text,max){const words=text.split(/\s+/),lines=[];let line='';for(const w of words){const t=line?line+' '+w:w;if(ctx.measureText(t).width>max&&line){lines.push(line);line=w}else line=t}if(line)lines.push(line);return lines;}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function drawText(text,first,a){
+  const size=first?84:72;ctx.font=`800 ${size}px Manrope, sans-serif`;const lh=size*1.22;const lines=wrap(text,W*0.74);
+  const cy=first?H*0.34:H*0.58;let y=cy-(lines.length*lh)/2+(1-a)*24;ctx.globalAlpha=a;ctx.textAlign='center';ctx.textBaseline='middle';
+  const pill=$('#pill').checked;
+  for(const l of lines){const w=ctx.measureText(l).width;
+    if(pill){ctx.fillStyle='#ffffff';rr(W*0.46-w/2-22,y-lh/2+4,w+44,lh-4,20);ctx.fill();ctx.fillStyle='#10292d';ctx.fillText(l,W*0.46,y+2);}
+    else{ctx.shadowColor='#000c';ctx.shadowBlur=18;ctx.lineWidth=8;ctx.strokeStyle='#0008';ctx.strokeText(l,W*0.46,y);ctx.fillStyle='#fff';ctx.fillText(l,W*0.46,y);ctx.shadowBlur=0;}
+    y+=lh;}
+  ctx.globalAlpha=1;
+}
+function drawBrand(a){ctx.globalAlpha=a;ctx.textAlign='center';ctx.fillStyle='#fff';ctx.shadowColor='#000b';ctx.shadowBlur=16;
+  ctx.font='400 58px Gloock, Georgia, serif';ctx.fillText('Brown Mountain Beach Resort',W*0.46,H*0.74);
+  ctx.font='700 38px Manrope, sans-serif';ctx.fillStyle='#f0a830';ctx.fillText('Where adventure meets romance',W*0.46,H*0.74+64);ctx.shadowBlur=0;ctx.globalAlpha=1;}
+function frame(i,el,p){
+  ctx.fillStyle='#0b1b1e';ctx.fillRect(0,0,W,H);const c=clips.find(x=>x.id===scenes[i].clip);
+  if(c)cover(c.el,1+0.06*p);else{const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#12454d');g.addColorStop(1,'#0b1b1e');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
+  const sh=ctx.createLinearGradient(0,H*0.2,0,H);sh.addColorStop(0,'#0000');sh.addColorStop(1,'#0006');ctx.fillStyle=sh;ctx.fillRect(0,0,W,H);
+  drawText(scenes[i].text,i===0,Math.min(1,el/0.35));
+  if(i===scenes.length-1)drawBrand(Math.min(1,Math.max(0,(el-0.6)/0.5)));
+  if(el<0.15){ctx.fillStyle=`rgba(0,0,0,${1-el/0.15})`;ctx.fillRect(0,0,W,H);}
+}
+async function seek(v,t){if(Math.abs(v.currentTime-t)<0.05)return;await new Promise(r=>{const f=()=>{v.removeEventListener('seeked',f);r()};v.addEventListener('seeked',f);v.currentTime=t;setTimeout(r,2000);});}
+async function drawScene(i,el){const c=clips.find(x=>x.id===scenes[i].clip);if(c)await seek(c.el,scenes[i].start+0.3);frame(i,el,0.3);}
+function drawIdle(){if(scenes.length)drawScene(0,1);else{ctx.fillStyle='#0b1b1e';ctx.fillRect(0,0,W,H);}}
+
+function ensureAudio(){
+  if(audioCtx)return;audioCtx=new (window.AudioContext||window.webkitAudioContext)();audioDest=audioCtx.createMediaStreamDestination();
+  for(const c of clips){if(c.src)continue;try{c.src=audioCtx.createMediaElementSource(c.el);c.src.connect(audioDest);c.src.connect(audioCtx.destination);}catch(e){}}
+}
+async function run(onProg){
+  running=true;const total=scenes.reduce((a,s)=>a+s.dur,0);let done=0;const sound=$('#sound').checked;
+  if(sound){ensureAudio();for(const c of clips){if(!c.src)try{c.src=audioCtx.createMediaElementSource(c.el);c.src.connect(audioDest);c.src.connect(audioCtx.destination);}catch(e){}}audioCtx.resume();}
+  for(let i=0;i<scenes.length&&running;i++){
+    const s=scenes[i],c=clips.find(x=>x.id===s.clip);
+    if(c){await seek(c.el,s.start);c.el.muted=!sound;try{await c.el.play()}catch(e){}}
+    const t0=performance.now();
+    while(running){const el=(performance.now()-t0)/1000;if(el>=s.dur)break;frame(i,el,el/s.dur);onProg&&onProg((done+el)/total);await new Promise(r=>requestAnimationFrame(r));}
+    if(c){c.el.pause();c.el.muted=true;}done+=s.dur;
+  }
+  running=false;
+}
+$('#playBtn').onclick=async()=>{if(running)return;$('#stopBtn').disabled=false;$('#playBtn').disabled=true;status('Playing preview...');await run();$('#stopBtn').disabled=true;$('#playBtn').disabled=false;status('Preview done. Tweak anything, or make the video.');};
+$('#stopBtn').onclick=()=>{running=false;};
+
+function pickType(){for(const t of['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9,opus','video/webm'])if(window.MediaRecorder&&MediaRecorder.isTypeSupported(t))return t;return '';}
+$('#makeBtn').onclick=async()=>{
+  if(running)return;if(!window.MediaRecorder||!cv.captureStream){status('This browser cannot record video. Try Safari on iPhone or Chrome on Android.');return;}
+  const type=pickType();const stream=cv.captureStream(30);
+  if($('#sound').checked){ensureAudio();audioDest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));}
+  const rec=new MediaRecorder(stream,type?{mimeType:type,videoBitsPerSecond:8e6}:{videoBitsPerSecond:8e6});const parts=[];
+  rec.ondataavailable=e=>e.data.size&&parts.push(e.data);
+  const stopped=new Promise(r=>rec.onstop=r);
+  $('#makeBtn').disabled=$('#playBtn').disabled=true;$('#saveBtn').hidden=true;$('#out').hidden=true;status('Recording your video. Keep this screen open...');
+  rec.start(500);await run(p=>$('#prog').style.width=(p*100).toFixed(1)+'%');rec.stop();await stopped;stream.getVideoTracks().forEach(t=>t.stop());
+  lastBlob=new Blob(parts,{type:(rec.mimeType||type||'video/webm').split(';')[0]});
+  const out=$('#out');out.src=URL.createObjectURL(lastBlob);out.hidden=false;$('#prog').style.width='100%';
+  $('#makeBtn').disabled=$('#playBtn').disabled=false;$('#saveBtn').hidden=!downloads;
+  const isMp4=lastBlob.type.includes('mp4');
+  $('#saveNote').textContent=(downloads?'Tap Save video, then on iPhone choose Save Video so it lands in Photos. ':'Saving is not available in this view. Open this page in Claude on your phone to save. ')+(isMp4?'':'This browser made a WebM file. TikTok on iPhone prefers MP4, so Safari on iPhone is the best place to make these.');
+  status('Done! Watch it below, then save it.');
+};
+$('#saveBtn').onclick=async()=>{if(!lastBlob||!downloads)return;const ext=lastBlob.type.includes('mp4')?'mp4':'webm';
+  try{await downloads.save({filename:`brown-mountain-${story.id}.${ext}`,data:lastBlob});status('Saved.');}catch(e){status('Save did not go through. Try again, or long press the video to save it.');}};
+$('#copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(caption);$('#copyBtn').textContent='Copied!';setTimeout(()=>$('#copyBtn').textContent='Copy caption',1500);}catch(e){status('Copy was blocked. Press and hold the caption to copy it.');}};
+
+const VOICE='Voice: Kelsey from Brown Mountain Beach Resort in Western North Carolina. Excited, warm, real, like a person texting a friend about a place she loves. Never use em dashes. Nothing over the top that a human would never say. No more than 2 emoji. Only mention things that are true: on a creek, unplugged, time slows down, multi day weddings so couples have time together, tubing, kayaking, canoeing, stand up paddle boarding, hiking, private breakfast in your own pergola, cabins and yards that sleep 85 on site, more than a wedding it is a memory, tagline Where adventure meets romance. Do not invent prices, dates, awards or amenities.';
+$('#aiBtn').onclick=async()=>{
+  const b=$('#aiBtn');b.disabled=true;$('#aiNote').textContent='Claude is looking at your clips...';
+  try{
+    for(let s=0;s<clips.length;s+=8){const batch=clips.slice(s,s+8).filter(c=>c.blob);
+      const r=await sample.json(`These ${batch.length} images are frames from videos at a creekside adventure resort and wedding venue, in order. Give each one tag from this list: ${TAGS.join(', ')}. creek = water, tubing, swimming. adventure = kayak, canoe, paddle board, hiking. couple = one couple together. ceremony = wedding ceremony or reception. breakfast = food, coffee, pergola. cabins = buildings, lodging, yards. group = several people together. scenery = landscape with no clear subject. Reply only with JSON: {"tags":["tag",...]} in the same order.`,{images:batch.map(c=>c.blob),modelTier:'quick'});
+      const tags=(r&&r.tags)||[];batch.forEach((c,i)=>{if(TAGS.includes(tags[i]))c.tag=tags[i];});}
+    renderClips();buildScenes();$('#aiNote').textContent='Sorted! Each clip is tagged and matched to the scene it fits best. Swap anything that looks off.';
+  }catch(e){$('#aiNote').textContent=e&&e.code==='not_granted'?'Claude was not allowed to look at the clips. You can still match them by hand.':'Claude could not sort the clips this time. Matching them by hand works too.';if(e&&e.code==='not_granted')b.hidden=true;}
+  b.disabled=false;
+};
+$('#newCapBtn').onclick=async()=>{
+  const b=$('#newCapBtn');b.disabled=true;b.textContent='Writing...';
+  try{const r=await sample(`${VOICE}\n\nWrite one TikTok caption (2 to 4 short sentences) for a video with these on screen lines: ${scenes.map(s=>s.text).join(' / ')}. End with the line: Where adventure meets romance. Then a blank line, then 6 to 8 hashtags including #brownmountainbeach. Reply with only the caption.`,{modelTier:'default',cache:false});
+    caption=r.text.replace(/\s*[—–]\s*/g,', ').trim();$('#cap').textContent=caption;}
+  catch(e){status('Could not write a new caption right now.');if(e&&e.code==='not_granted')b.hidden=true;}
+  b.disabled=false;b.textContent='Write me a fresh one';
+};
+
+renderStories();buildScenes();
+document.fonts&&document.fonts.load('800 60px Manrope').then(()=>document.fonts.load('400 60px Gloock')).then(drawIdle).catch(()=>{});
+if(window.claude&&claude.use){
+  claude.use('sample').then(s=>{sample=s;if(s){$('#newCapBtn').hidden=false;$('#aiBtn').hidden=!clips.length;}}).catch(()=>{});
+  claude.use('downloads').then(d=>{downloads=d;if(d&&lastBlob)$('#saveBtn').hidden=false;}).catch(()=>{});
+}
+}
+</script>
+</body>
+</html>
