@@ -93,7 +93,7 @@ video.out{width:100%;max-width:260px;border-radius:14px;display:block;margin:12p
 
     <section class="step">
       <h2>2. Pick the story</h2>
-      <p class="hint">Each one is a different slice of what makes Brown Mountain special. Swipe for more.</p>
+      <p class="hint">Ten stories, each a different slice of Brown Mountain. Swipe for more.</p>
       <div class="stories" id="stories"></div>
     </section>
 
@@ -127,8 +127,8 @@ video.out{width:100%;max-width:260px;border-radius:14px;display:block;margin:12p
 
 <script>
 {
-const TAGS=['creek','adventure','couple','ceremony','breakfast','cabins','group','scenery'];
-const TAGS_ALL='#brownmountainbeach #wncwedding #northcarolinawedding #adventurewedding #weddingweekend #mountainwedding #weddingvenue';
+const TAGS=['creek','adventure','couple','ceremony','breakfast','cabins','bonfire','group','scenery'];
+const TAGS_ALL='#brownmountainbeach #wilsoncreek #wncwedding #northcarolinawedding #adventurewedding #weddingweekend #mountainwedding #weddingvenue';
 const STORIES=[
  {id:'slow',name:'Time slows down',blurb:'Unplugged on the creek. The feeling, not the features.',
   scenes:[['POV: you put your phone down for three whole days','scenery',3.2],['No inbox. No traffic. No rush.','creek',2.6],['Just the sound of the creek','creek',2.8],['and the people you love most','group',3],['This is what time feels like when it slows down','couple',3.4]],
@@ -139,12 +139,21 @@ const STORIES=[
  {id:'adv',name:'Adventure weekend',blurb:'Fast cuts of everything you can do on site.',
   scenes:[['Your wedding weekend but make it an adventure','adventure',2.8],['Tubing','creek',1.6],['Kayaking','adventure',1.6],['Canoeing','adventure',1.6],['Paddle boarding','creek',1.6],['Hiking','scenery',1.6],['Then you get married','ceremony',2.6],['Where adventure meets romance','couple',3.2]],
   cap:'Tubing, kayaking, canoeing, paddle boarding, hiking... and then you get married. Your guests will be talking about this weekend for years.\n\nWhere adventure meets romance.'},
- {id:'crew',name:'Your whole crew on site',blurb:'Cabins and yards that sleep 85. Everyone together.',
-  scenes:[['What if your whole guest list stayed in one place?','group',3],['Cabins and yards that sleep 85 right on site','cabins',3.2],['No hotel shuttles. No one leaving early.','scenery',2.8],['Just your people, all weekend long','group',3],['Brown Mountain Beach Resort','couple',3]],
-  cap:'Our cabins and yards sleep 85 right on site. That means your people wake up together, hang on the creek together, and celebrate together. No one heads back to a hotel early.\n\nWhere adventure meets romance.'},
+ {id:'crew',name:'Your whole crew on site',blurb:'Yurts and cottages on the creek. Everyone together.',
+  scenes:[['What if your whole guest list stayed in one place?','group',3],['Riverfront yurts and cottages right on Wilson Creek','cabins',3.2],['Cabins and yards that sleep 85 on site','cabins',3],['No hotel shuttles. No one leaving early.','scenery',2.6],['Just your people, all weekend long','group',3],['Brown Mountain Beach Resort','couple',3]],
+  cap:'Your people wake up together, hang on the creek together, and end the night around a bonfire on the beach together. Nobody heads back to a hotel early.\n\nWhere adventure meets romance.'},
+ {id:'gear',name:'Gear is included',blurb:'Tubes, kayaks, paddle boards and canoes come with your stay.',
+  scenes:[['Tubes','creek',1.4],['Kayaks','adventure',1.4],['Paddle boards','creek',1.4],['Canoes','adventure',1.4],['All included in your stay','group',2.6],['A mile of private water on Wilson Creek','creek',3],['Bring a swimsuit. We have the rest.','couple',3]],
+  cap:'Tubes, kayaks, stand up paddle boards and canoes are all included when you stay with us. Grab your people and spend the day on the creek.\n\nWhere adventure meets romance.'},
+ {id:'weekend',name:'Thursday to Sunday',blurb:'Walk through the whole wedding weekend, day by day.',
+  scenes:[['This is what a 4 day wedding looks like','scenery',2.8],['Thursday: your people roll in','group',2.6],['Friday: tubing, paddling and the swimming hole','creek',2.8],['Saturday: you say I do','ceremony',2.8],['Every night: bonfires on the beach','bonfire',2.8],['Sunday: one more breakfast together','breakfast',2.8],['More than a wedding. A memory.','couple',3.2]],
+  cap:'One day goes by way too fast. Our wedding weekends run Thursday to Sunday so you actually get time with the people who came for you. Days on the creek, bonfires on the beach, and a farewell breakfast before everyone heads home.\n\nWhere adventure meets romance.'},
+ {id:'yurt',name:'Night at the yurt',blurb:'Riverfront yurt, private hot tub, creek sounds. Romantic.',
+  scenes:[['After the wedding, this is where you go','cabins',3],['Your own riverfront yurt','cabins',2.6],['A hot tub with a view of the creek','creek',3],['Bonfire on the beach first?','bonfire',2.6],['We will not tell anyone','couple',3]],
+  cap:'Every one of our yurts sits right on the river, and every one has its own hot tub. Falling asleep to the creek after your wedding hits different.\n\nWhere adventure meets romance.'},
  {id:'unplug',name:'Things you will not need',blurb:'A playful list format. Great hook.',
-  scenes:[['Things you will NOT need at a Brown Mountain wedding:','scenery',3],['Your phone','creek',1.8],['A schedule','creek',1.8],['Things you WILL need:','adventure',2],['A swimsuit','creek',1.8],['Your favorite people','group',2.4],['Where adventure meets romance','couple',3]],
-  cap:'Leave the phone in the cabin. You will not miss it. Bring a swimsuit and your favorite people and let the creek do the rest.\n\nWhere adventure meets romance.'},
+  scenes:[['Things you will NOT need at a Brown Mountain wedding:','scenery',3],['WiFi in your cabin','cabins',1.8],['A schedule','creek',1.8],['Things you WILL need:','adventure',2],['A swimsuit','creek',1.8],['Your favorite people','group',2.4],['Where adventure meets romance','couple',3]],
+  cap:'There is no WiFi in the cabins, and nobody misses it. Bring a swimsuit and your favorite people and let the creek do the rest.\n\nWhere adventure meets romance.'},
  {id:'bfast',name:'The morning after',blurb:'Private breakfast in your own pergola. Soft and romantic.',
   scenes:[['The morning after you say I do','scenery',3],['Coffee in your own private pergola','breakfast',3],['Breakfast with a view of the creek','breakfast',3],['Nowhere to be','couple',2.6],['This is the part nobody tells you about','couple',3.2]],
   cap:'Everyone talks about the wedding day. Nobody talks about the morning after. Private breakfast in your own pergola, coffee by the creek, and absolutely nowhere to be.\n\nWhere adventure meets romance.'}
@@ -281,12 +290,12 @@ $('#saveBtn').onclick=async()=>{if(!lastBlob||!downloads)return;const ext=lastBl
   try{await downloads.save({filename:`brown-mountain-${story.id}.${ext}`,data:lastBlob});status('Saved.');}catch(e){status('Save did not go through. Try again, or long press the video to save it.');}};
 $('#copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(caption);$('#copyBtn').textContent='Copied!';setTimeout(()=>$('#copyBtn').textContent='Copy caption',1500);}catch(e){status('Copy was blocked. Press and hold the caption to copy it.');}};
 
-const VOICE='Voice: Kelsey from Brown Mountain Beach Resort in Western North Carolina. Excited, warm, real, like a person texting a friend about a place she loves. Never use em dashes. Nothing over the top that a human would never say. No more than 2 emoji. Only mention things that are true: on a creek, unplugged, time slows down, multi day weddings so couples have time together, tubing, kayaking, canoeing, stand up paddle boarding, hiking, private breakfast in your own pergola, cabins and yards that sleep 85 on site, more than a wedding it is a memory, tagline Where adventure meets romance. Do not invent prices, dates, awards or amenities.';
+const VOICE='Voice: Kelsey from Brown Mountain Beach Resort in Western North Carolina. Excited, warm, real, like a person texting a friend about a place she loves. Never use em dashes. Nothing over the top that a human would never say. No more than 2 emoji. Only mention things that are true: on Wilson Creek near Pisgah National Forest in Western North Carolina, unplugged (WiFi only around the Rock Pavilion, not in the cabins or yurts), time slows down, Thursday to Sunday wedding weekends, 10 riverfront yurts each with its own hot tub, cottages, tubes kayaks paddle boards and canoes included in your stay, a swimming hole and a mile of private water, bonfires on the beach, late night snacks, farewell breakfast, multi day weddings so couples have time together, tubing, kayaking, canoeing, stand up paddle boarding, hiking, private breakfast in your own pergola, cabins and yards that sleep 85 on site, more than a wedding it is a memory, tagline Where adventure meets romance. Do not invent prices, dates, awards or amenities.';
 $('#aiBtn').onclick=async()=>{
   const b=$('#aiBtn');b.disabled=true;$('#aiNote').textContent='Claude is looking at your clips...';
   try{
     for(let s=0;s<clips.length;s+=8){const batch=clips.slice(s,s+8).filter(c=>c.blob);
-      const r=await sample.json(`These ${batch.length} images are frames from videos at a creekside adventure resort and wedding venue, in order. Give each one tag from this list: ${TAGS.join(', ')}. creek = water, tubing, swimming. adventure = kayak, canoe, paddle board, hiking. couple = one couple together. ceremony = wedding ceremony or reception. breakfast = food, coffee, pergola. cabins = buildings, lodging, yards. group = several people together. scenery = landscape with no clear subject. Reply only with JSON: {"tags":["tag",...]} in the same order.`,{images:batch.map(c=>c.blob),modelTier:'quick'});
+      const r=await sample.json(`These ${batch.length} images are frames from videos at a creekside adventure resort and wedding venue, in order. Give each one tag from this list: ${TAGS.join(', ')}. creek = water, tubing, swimming. adventure = kayak, canoe, paddle board, hiking. couple = one couple together. ceremony = wedding ceremony or reception. breakfast = food, coffee, pergola. cabins = yurts, cottages, lodging, hot tubs, yards. bonfire = fire, night, sparklers. group = several people together. scenery = landscape with no clear subject. Reply only with JSON: {"tags":["tag",...]} in the same order.`,{images:batch.map(c=>c.blob),modelTier:'quick'});
       const tags=(r&&r.tags)||[];batch.forEach((c,i)=>{if(TAGS.includes(tags[i]))c.tag=tags[i];});}
     renderClips();buildScenes();$('#aiNote').textContent='Sorted! Each clip is tagged and matched to the scene it fits best. Swap anything that looks off.';
   }catch(e){$('#aiNote').textContent=e&&e.code==='not_granted'?'Claude was not allowed to look at the clips. You can still match them by hand.':'Claude could not sort the clips this time. Matching them by hand works too.';if(e&&e.code==='not_granted')b.hidden=true;}
