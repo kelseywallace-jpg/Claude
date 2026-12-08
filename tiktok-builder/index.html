@@ -99,7 +99,7 @@ video.out{width:100%;max-width:260px;border-radius:14px;display:block;margin:12p
 
     <section class="step">
       <h2>3. Shape each scene</h2>
-      <p class="hint">Clips get matched automatically. Swap any clip, change the words, or pick where in the clip to start.</p>
+      <p class="hint">Put a | in the words to split them into a top line and a bottom line. Clips get matched automatically. Swap any clip, change the words, or pick where in the clip to start.</p>
       <div class="row" style="margin-bottom:6px">
         <label class="tog">Text style <select id="tstyle"><option value="clean">Clean, like your 1M reel</option><option value="pill">TikTok text boxes</option><option value="bold">Big and bold</option></select></label>
         <label class="tog"><input type="checkbox" id="brand"> Resort name at the end</label>
@@ -131,8 +131,8 @@ video.out{width:100%;max-width:260px;border-radius:14px;display:block;margin:12p
 const TAGS=['creek','adventure','couple','ceremony','breakfast','cabins','bonfire','group','scenery'];
 const TAGS_ALL='#brownmountainbeach #wilsoncreek #wncwedding #northcarolinawedding #adventurewedding #weddingweekend #mountainwedding #weddingvenue';
 const STORIES=[
- {id:'after',name:'But what about the after?',blurb:'The formula from your 1M view reel. Ceremony first, then everything around it.',
-  scenes:[['Your ceremony will be magical','ceremony',2.4],['But what about the after?','couple',2.8],['The in between','group',2.4],['The night time','bonfire',2.4],['The day before','group',2.4],["Because it's not just the ceremony that makes the memories.",'creek',3.4]],
+ {id:'after',name:'But what about the after?',blurb:'Your 1M view reel, beat for beat. Swap in new clips.',
+  scenes:[['Your ceremony will be magical','ceremony',2.4],['But what about the after?','couple',2.8],['The in between','group',2.4],['The night time','bonfire',2.4],['The day before','group',2.4],["Because it's not just the ceremony that makes the memories.",'creek',3.2],['Make those count too.','breakfast',2.6],["Don't forget to slow down.",'ceremony',2.6],['To take it all in.','scenery',2.6],["That's why our packages are multiday. | Because in the end, time is what matters.",'couple',4.2]],
   cap:'The wedding is not just the walk down the aisle. It is the morning before, the in between, the late nights by the fire, and the people who were there for all of it.\n\nWhere adventure meets romance.'},
  {id:'guests',name:'What your guests remember',blurb:'Same pivot formula, told from the guest side.',
   scenes:[['Your guests are coming for the wedding','ceremony',2.4],['But this is what they will talk about','group',2.8],['The creek days','creek',2.4],['The bonfires','bonfire',2.4],['The breakfast after','breakfast',2.4],['That is what they will remember.','group',3.2]],
@@ -237,11 +237,12 @@ function cover(v,k){const vw=v.videoWidth,vh=v.videoHeight;if(!vw)return;const s
 function wrap(text,max){const words=text.split(/\s+/),lines=[];let line='';for(const w of words){const t=line?line+' '+w:w;if(ctx.measureText(t).width>max&&line){lines.push(line);line=w}else line=t}if(line)lines.push(line);return lines;}
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
 function drawText(text,first,a){
-  const size=first?84:72;ctx.font=`800 ${size}px Manrope, sans-serif`;const lh=size*1.22;const lines=wrap(text,W*0.74);
+  const size=first?84:72;ctx.font=`800 ${size}px Manrope, sans-serif`;const lh=size*1.22;const lines=wrap(text.replace(/\s*\|\s*/g,' '),W*0.74);
   const cy=first?H*0.34:H*0.58;let y=cy-(lines.length*lh)/2+(1-a)*24;ctx.globalAlpha=a;ctx.textAlign='center';ctx.textBaseline='middle';
   const st=$('#tstyle').value,pill=st==='pill';
-  if(st==='clean'){ctx.font=`400 ${first?86:80}px Oswald, 'Arial Narrow', sans-serif`;const L=wrap(text,W*0.8),lh2=(first?86:80)*1.18;let y2=H*0.27-(L.length*lh2)/2+(1-a)*16;
-    ctx.shadowColor='#000a';ctx.shadowBlur=14;ctx.fillStyle='#fff';for(const l of L){ctx.fillText(l,W*0.47,y2);y2+=lh2;}ctx.shadowBlur=0;ctx.globalAlpha=1;return;}
+  if(st==='clean'){ctx.font=`400 ${first?86:80}px Oswald, 'Arial Narrow', sans-serif`;const lh2=(first?86:80)*1.18;ctx.shadowColor='#000a';ctx.shadowBlur=14;ctx.fillStyle='#fff';
+    text.split('|').map(t=>t.trim()).filter(Boolean).forEach((part,k)=>{const L=wrap(part,W*0.8);let y2=H*(k?0.66:0.27)-(L.length*lh2)/2+(1-a)*16;for(const l of L){ctx.fillText(l,W*0.47,y2);y2+=lh2;}});
+    ctx.shadowBlur=0;ctx.globalAlpha=1;return;}
   for(const l of lines){const w=ctx.measureText(l).width;
     if(pill){ctx.fillStyle='#ffffff';rr(W*0.46-w/2-22,y-lh/2+4,w+44,lh-4,20);ctx.fill();ctx.fillStyle='#10292d';ctx.fillText(l,W*0.46,y+2);}
     else{ctx.shadowColor='#000c';ctx.shadowBlur=18;ctx.lineWidth=8;ctx.strokeStyle='#0008';ctx.strokeText(l,W*0.46,y);ctx.fillStyle='#fff';ctx.fillText(l,W*0.46,y);ctx.shadowBlur=0;}
