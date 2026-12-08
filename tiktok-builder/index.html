@@ -6,7 +6,7 @@
 <title>Brown Mountain Story Reels</title>
 <meta name="claude:search" content="A phone-first video builder that turns clips picked from your camera roll into vertical 9:16 TikTok and Reels videos. Choose a story template, match clips to each beat, edit the on-screen text, preview it live and save the finished video with a ready-to-paste caption and hashtags. Looks like a phone preview above a short storyboard of scenes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Oswald:wght@400&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: warm, excited, real. A resort owner showing you their favorite place, not an ad agency.
    IDEA: a creekside storyboard. Each scene is a card on the bank; the phone is the finished reel.
@@ -93,7 +93,7 @@ video.out{width:100%;max-width:260px;border-radius:14px;display:block;margin:12p
 
     <section class="step">
       <h2>2. Pick the story</h2>
-      <p class="hint">Ten stories, each a different slice of Brown Mountain. Swipe for more.</p>
+      <p class="hint">The first three use the formula from your 1 million view reel. Swipe for more.</p>
       <div class="stories" id="stories"></div>
     </section>
 
@@ -101,7 +101,8 @@ video.out{width:100%;max-width:260px;border-radius:14px;display:block;margin:12p
       <h2>3. Shape each scene</h2>
       <p class="hint">Clips get matched automatically. Swap any clip, change the words, or pick where in the clip to start.</p>
       <div class="row" style="margin-bottom:6px">
-        <label class="tog"><input type="checkbox" id="pill" checked> TikTok style text boxes</label>
+        <label class="tog">Text style <select id="tstyle"><option value="clean">Clean, like your 1M reel</option><option value="pill">TikTok text boxes</option><option value="bold">Big and bold</option></select></label>
+        <label class="tog"><input type="checkbox" id="brand"> Resort name at the end</label>
         <label class="tog"><input type="checkbox" id="sound"> Keep original sound</label>
       </div>
       <div id="scenes"></div>
@@ -130,6 +131,15 @@ video.out{width:100%;max-width:260px;border-radius:14px;display:block;margin:12p
 const TAGS=['creek','adventure','couple','ceremony','breakfast','cabins','bonfire','group','scenery'];
 const TAGS_ALL='#brownmountainbeach #wilsoncreek #wncwedding #northcarolinawedding #adventurewedding #weddingweekend #mountainwedding #weddingvenue';
 const STORIES=[
+ {id:'after',name:'But what about the after?',blurb:'The formula from your 1M view reel. Ceremony first, then everything around it.',
+  scenes:[['Your ceremony will be magical','ceremony',2.4],['But what about the after?','couple',2.8],['The in between','group',2.4],['The night time','bonfire',2.4],['The day before','group',2.4],["Because it's not just the ceremony that makes the memories.",'creek',3.4]],
+  cap:'The wedding is not just the walk down the aisle. It is the morning before, the in between, the late nights by the fire, and the people who were there for all of it.\n\nWhere adventure meets romance.'},
+ {id:'guests',name:'What your guests remember',blurb:'Same pivot formula, told from the guest side.',
+  scenes:[['Your guests are coming for the wedding','ceremony',2.4],['But this is what they will talk about','group',2.8],['The creek days','creek',2.4],['The bonfires','bonfire',2.4],['The breakfast after','breakfast',2.4],['That is what they will remember.','group',3.2]],
+  cap:'Your guests show up for the ceremony. They leave talking about the creek days, the bonfires, and the breakfast where nobody wanted to go home.\n\nWhere adventure meets romance.'},
+ {id:'plan',name:'Nobody plans for this part',blurb:'Pivot formula for the morning after and quiet moments.',
+  scenes:[['Everyone plans the ceremony','ceremony',2.4],['Nobody plans for this part','couple',2.8],['Coffee by the creek','breakfast',2.4],['A paddle with just the two of you','adventure',2.4],['Your people, still here','group',2.4],['This is the part you will keep.','couple',3.2]],
+  cap:'Everyone plans the ceremony. Nobody plans for the slow morning after, a paddle with just the two of you, and your favorite people still hanging around the creek.\n\nWhere adventure meets romance.'},
  {id:'slow',name:'Time slows down',blurb:'Unplugged on the creek. The feeling, not the features.',
   scenes:[['POV: you put your phone down for three whole days','scenery',3.2],['No inbox. No traffic. No rush.','creek',2.6],['Just the sound of the creek','creek',2.8],['and the people you love most','group',3],['This is what time feels like when it slows down','couple',3.4]],
   cap:'We built Brown Mountain for the moments you actually remember. Days on the creek, no rush, and all your people in one place. Come slow down with us.\n\nWhere adventure meets romance.'},
@@ -198,6 +208,7 @@ function renderScenes(){
   $('#playBtn').disabled=$('#makeBtn').disabled=!clips.length;
   if(clips.length)status(`${scenes.length} scenes, about ${Math.round(total)} seconds long.`);
 }
+['#tstyle','#brand'].forEach(q=>$(q).addEventListener('change',()=>{if(!running)drawIdle();}));
 $('#scenes').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const i=+e.target.closest('.scene').dataset.i;const s=scenes[i];
   if(k==='text')s.text=e.target.value;else if(k==='clip'){s.clip=e.target.value;renderScenes();}else s[k]=Math.max(k==='dur'?1:0,parseFloat(e.target.value)||0);
   if(!running)drawScene(i,1);});
@@ -228,7 +239,9 @@ function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h
 function drawText(text,first,a){
   const size=first?84:72;ctx.font=`800 ${size}px Manrope, sans-serif`;const lh=size*1.22;const lines=wrap(text,W*0.74);
   const cy=first?H*0.34:H*0.58;let y=cy-(lines.length*lh)/2+(1-a)*24;ctx.globalAlpha=a;ctx.textAlign='center';ctx.textBaseline='middle';
-  const pill=$('#pill').checked;
+  const st=$('#tstyle').value,pill=st==='pill';
+  if(st==='clean'){ctx.font=`400 ${first?86:80}px Oswald, 'Arial Narrow', sans-serif`;const L=wrap(text,W*0.8),lh2=(first?86:80)*1.18;let y2=H*0.27-(L.length*lh2)/2+(1-a)*16;
+    ctx.shadowColor='#000a';ctx.shadowBlur=14;ctx.fillStyle='#fff';for(const l of L){ctx.fillText(l,W*0.47,y2);y2+=lh2;}ctx.shadowBlur=0;ctx.globalAlpha=1;return;}
   for(const l of lines){const w=ctx.measureText(l).width;
     if(pill){ctx.fillStyle='#ffffff';rr(W*0.46-w/2-22,y-lh/2+4,w+44,lh-4,20);ctx.fill();ctx.fillStyle='#10292d';ctx.fillText(l,W*0.46,y+2);}
     else{ctx.shadowColor='#000c';ctx.shadowBlur=18;ctx.lineWidth=8;ctx.strokeStyle='#0008';ctx.strokeText(l,W*0.46,y);ctx.fillStyle='#fff';ctx.fillText(l,W*0.46,y);ctx.shadowBlur=0;}
@@ -243,7 +256,7 @@ function frame(i,el,p){
   if(c)cover(c.el,1+0.06*p);else{const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#12454d');g.addColorStop(1,'#0b1b1e');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
   const sh=ctx.createLinearGradient(0,H*0.2,0,H);sh.addColorStop(0,'#0000');sh.addColorStop(1,'#0006');ctx.fillStyle=sh;ctx.fillRect(0,0,W,H);
   drawText(scenes[i].text,i===0,Math.min(1,el/0.35));
-  if(i===scenes.length-1)drawBrand(Math.min(1,Math.max(0,(el-0.6)/0.5)));
+  if(i===scenes.length-1&&$('#brand').checked)drawBrand(Math.min(1,Math.max(0,(el-0.6)/0.5)));
   if(el<0.15){ctx.fillStyle=`rgba(0,0,0,${1-el/0.15})`;ctx.fillRect(0,0,W,H);}
 }
 async function seek(v,t){if(Math.abs(v.currentTime-t)<0.05)return;await new Promise(r=>{const f=()=>{v.removeEventListener('seeked',f);r()};v.addEventListener('seeked',f);v.currentTime=t;setTimeout(r,2000);});}
@@ -310,7 +323,7 @@ $('#newCapBtn').onclick=async()=>{
 };
 
 renderStories();buildScenes();
-document.fonts&&document.fonts.load('800 60px Manrope').then(()=>document.fonts.load('400 60px Gloock')).then(drawIdle).catch(()=>{});
+document.fonts&&document.fonts.load('800 60px Manrope').then(()=>document.fonts.load('400 60px Oswald')).then(()=>document.fonts.load('400 60px Gloock')).then(drawIdle).catch(()=>{});
 if(window.claude&&claude.use){
   claude.use('sample').then(s=>{sample=s;if(s){$('#newCapBtn').hidden=false;$('#aiBtn').hidden=!clips.length;}}).catch(()=>{});
   claude.use('downloads').then(d=>{downloads=d;if(d&&lastBlob)$('#saveBtn').hidden=false;}).catch(()=>{});
