@@ -212,7 +212,6 @@ TEMPLATES = [
          ("Then everybody comes inside to warm up", ["reception", "decor"], 3.2),
          ("Candles, greenery and a whole lot of twinkle lights", ["decor"], 3.2),
          ("A seat at the table for everyone you love", ["decor", "reception"], 3.0),
-         ("And the food...", ["food"], 2.0),
          ("Just married.", ["couple", "reception"], 3.6),
          ("A weekend no one wanted to end", ["night", "group"], 3.4),
      ],
