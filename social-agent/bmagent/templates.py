@@ -243,12 +243,13 @@ TEMPLATES = [
          ("Maybe you just need a break", ["hot_tub"], 2.4),
          ("Or there's something big to celebrate", ["cottage"], 2.8),
          ("Coffee and nowhere to be", ["breakfast"], 1.7),
-         ("Feed for our sweet animals at check in", ["animals", "snow"], 3.0),
+         ("Farm animal cuddles waiting for you", ["animals", "snow"], 1.7),
+         ("(and don't worry, we supply the feed!)", ["animals", "snow"], 1.9),
          ("A little gift from our family to yours", ["cottage"], 2.3),
          ("I can't wait to see you on the creek", ["fireplace"], 1.9),
          ("Weeknights 30% off. Weekends 15% off.", ["fireplace"], 1.9),
      ],
-     "caption": "What does winter look like at the creek? It's quiet. It's a fire going in your cabin, coffee with nowhere to be, and the hot tub with the creek right there.\n\nMaybe the holidays are hard this year. Maybe it's been a long year and you just need a break. Or maybe there's something big to celebrate. Whatever it is, our family wants to give you this. Time to snuggle up, unplug and just be together.\n\nAnd of course there are s'mores, plus animal feed at check in so you can go love on our sweet animals.\n\nWeeknights are 30% off and weekends are 15% off through January 31. I can't wait to see you on the creek!",
+     "caption": "What does winter look like at the creek? It's quiet. It's a fire going in your cabin, coffee with nowhere to be, and the hot tub with the creek right there.\n\nMaybe the holidays are hard this year. Maybe it's been a long year and you just need a break. Or maybe there's something big to celebrate. Whatever it is, our family wants to give you this. Time to snuggle up, unplug and just be together.\n\nAnd of course there are s'mores, and farm animal cuddles waiting for you (and don't worry, we supply the feed!)\n\nWeeknights are 30% off and weekends are 15% off through January 31. I can't wait to see you on the creek!",
      "tags": ["#couplesgetaway", "#wintergetaway", "#wncmountains"]},
 
     # -------------------------------------------------------------- CAROUSELS
