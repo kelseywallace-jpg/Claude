@@ -92,6 +92,8 @@ TAGS = {
     "bonfire": "bonfires and fire pits",
     "night": "night shots, string lights, stars",
     "breakfast": "breakfast, coffee, brunch, farewell breakfast",
+    "fireplace": "fireplaces and cozy indoor fires",
+    "snow": "snow on the ground or falling",
     "food": "food and drinks",
     "cleanup": "team cleaning up or breaking down",
     "staff": "the Brown Mountain team at work",
