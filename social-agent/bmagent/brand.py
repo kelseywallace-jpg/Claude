@@ -25,6 +25,7 @@ FACTS = {
     "wifi": "WiFi only around the Rock Pavilion, not in the cabins or yurts",
     "christmas": "December weddings feel like Christmas and a wedding together: four days on site, like a holiday vacation",
     # Time sensitive. Kelsey said this on 2026-12-14. Check with her before reusing.
+    "winter_weeknights": "As of Dec 14, 2026: weeknights are 30% off through Jan 31, 2027 (15% weeknight plus 15% winter deal). Expires; check before reusing.",
     "dec2027_open": "As of Dec 14, 2026: 2 weekends still available in December 2027",
 }
 
