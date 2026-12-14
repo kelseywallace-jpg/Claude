@@ -91,3 +91,18 @@ Tell her straight: how many days are ready, which ones need her eyes (the
 
 Add it to `work/plan.json` as a day with `"status": "posted"` and its clip ids in
 `slots`, so the planner treats those clips as recently used and does not rerun them.
+
+## Every post tells people what to do next
+
+Every post ends with a next step, so viewers know how to lock in dates. The
+renderer adds it on its own: a cream end card on reels (3 seconds), a last
+slide on carousels and combos, and a line above the hashtags in the caption.
+The wording lives in `NEXT_STEPS` in `bmagent/brand.py`:
+
+- `wedding` (the default): Weddings, then Availability on brownmountainbeach.com,
+  and message us for the wedding guide with pricing.
+- `stay`: Book Your Stay Now on brownmountainbeach.com.
+
+A template that sells a stay instead of a wedding sets `"next_step": "stay"`.
+`agent.py check` fails if a template names a next step that does not exist.
+Instagram captions cannot hold links, so always name the website and the button.

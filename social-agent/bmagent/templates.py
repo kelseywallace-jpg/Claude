@@ -235,7 +235,7 @@ TEMPLATES = [
      "caption": "Christmas and your wedding, all in one. You're here for four days with everyone you love, so it feels more like a holiday vacation than a wedding day. Slow mornings by the fire, saying good morning to the donkeys, the hot tub looking out at the creek, then vows by the water and a warm room full of candlelight.\n\nWould you get married here at Christmas?",
      "tags": ["#christmaswedding", "#winterwedding"]},
 
-    {"id": "winter_creek", "kind": R, "pillar": "stay", "name": "What does winter look like at the creek?",
+    {"id": "winter_creek", "kind": R, "pillar": "stay", "next_step": "stay", "name": "What does winter look like at the creek?",
      "why": "Winter getaway for couples, framed as a gift from the family. Kelsey's own voice, then the offer.",
      "scenes": [
          ("What does winter look like at the creek?", ["animals", "snow"], 2.7),
@@ -433,6 +433,12 @@ FALLBACK_TAGS = ["scenery", "candid", "couple", "calm", "joy", "group"]
 # A scene that names a real thing (kayaks, the bar, the farm) only gets
 # footage that actually shows it, so posts never show one thing and say another.
 SOFT_TAGS = {"scenery", "calm", "joy", "candid", "group", "couple"}
+
+
+def next_step_of(t):
+    """Which call to action a template ends with: "wedding" unless it says otherwise."""
+    from .brand import DEFAULT_NEXT_STEP
+    return t.get("next_step", DEFAULT_NEXT_STEP)
 
 
 def by_id(tid):

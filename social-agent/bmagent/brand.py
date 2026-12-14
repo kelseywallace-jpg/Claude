@@ -46,6 +46,24 @@ BANNED_PHRASES = [
     "look no further", "embark", "picture-perfect", "say goodbye to",
 ]
 
+# Every post ends by telling people exactly what to do next to lock in dates.
+# Instagram captions cannot hold clickable links, so point to the website by name
+# and say which button to press. Checked against brownmountainbeach.com Dec 14, 2026.
+WEBSITE = "brownmountainbeach.com"
+NEXT_STEPS = {
+    "wedding": {
+        "title": "Is your date still open?",
+        "body": "See wedding availability at brownmountainbeach.com",
+        "caption": "Want to see if your date is open? Go to brownmountainbeach.com and click Weddings, then Availability. If you'd like our wedding guide with pricing, send us a message and we'll send it right over.",
+    },
+    "stay": {
+        "title": "Come stay on the creek",
+        "body": "See open dates and book at brownmountainbeach.com",
+        "caption": "To see open dates and book your stay, go to brownmountainbeach.com and click Book Your Stay Now.",
+    },
+}
+DEFAULT_NEXT_STEP = "wedding"
+
 # Instagram now says 3 to 5 hashtags work best. Core plus up to two per post.
 CORE_HASHTAGS = ["#brownmountainbeach", "#ncwedding", "#adventurewedding"]
 

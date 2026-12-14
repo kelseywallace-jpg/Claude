@@ -111,6 +111,17 @@ def cmd_check(a):
                 if x not in TAGS:
                     bad += 1
                     print(f"{t['id']}: unknown tag {x}")
+    from bmagent.brand import NEXT_STEPS
+    from bmagent.templates import next_step_of
+    for t in TEMPLATES:
+        if next_step_of(t) not in NEXT_STEPS:
+            bad += 1
+            print(f"{t['id']}: unknown next_step {next_step_of(t)}")
+    for k, st in NEXT_STEPS.items():
+        for ln in st.values():
+            for p in voice.problems(ln):
+                bad += 1
+                print(f"next step {k}: {p}: {ln[:60]}")
     print("all templates pass" if not bad else f"{bad} problems")
     sys.exit(1 if bad else 0)
 

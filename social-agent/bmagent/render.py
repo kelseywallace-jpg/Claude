@@ -10,7 +10,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from . import paths
-from .brand import COLORS, NAME, TAGLINE
+from .brand import COLORS, DEFAULT_NEXT_STEP, NAME, NEXT_STEPS, TAGLINE
 
 FPS = 30
 REEL = (1080, 1920)
@@ -167,13 +167,13 @@ def card(size, title, body="", items=None):
         sz = 92
         while True:
             tf = font("Gloock-Regular.ttf", sz)
-            lines = wrap(d, title, tf, W * 0.8)
+            lines = balanced(d, title, tf, W * 0.8)
             if len(lines) <= 4 or sz <= 56:
                 break
             sz -= 6
         lh = int(sz * 1.18)
         bf = font("Manrope.ttf", 42, "SemiBold")
-        blines = wrap(d, body, bf, W * 0.78) if body else []
+        blines = balanced(d, body, bf, W * 0.78) if body else []
         total = len(lines) * lh + (60 + len(blines) * 56 if blines else 0)
         y = (H - total) / 2 - 40
         for ln in lines:
@@ -257,6 +257,35 @@ def photo_segment(img: Image.Image, dur, size, text, out: Path, big=False, zoom_
         raise RuntimeError(err.decode()[-1500:])
 
 
+def still_segment(img: Image.Image, dur, out: Path, tmp: Path):
+    """A held still (the next steps card) with silent audio so it concats cleanly."""
+    png = tmp / f"still_{out.stem}.png"
+    img.convert("RGB").save(png)
+    sh(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-t", f"{dur:.2f}", "-i", str(png),
+        "-f", "lavfi", "-t", f"{dur:.2f}", "-i", "anullsrc=r=48000:cl=stereo",
+        "-vf", f"fps={FPS},format=yuv420p,fade=in:st=0:d=0.25", "-map", "0:v", "-map", "1:a",
+        "-t", f"{dur:.2f}", *X264, *AAC, str(out)])
+
+
+def next_step_key(day):
+    if day.get("next_step"):
+        return day["next_step"]
+    try:
+        from .templates import by_id, next_step_of
+        return next_step_of(by_id(day.get("template", "")))
+    except KeyError:
+        return DEFAULT_NEXT_STEP
+
+
+def with_next_step(caption: str, step: dict) -> str:
+    """Put the next steps line just above the hashtags, once."""
+    if step["caption"] in caption:
+        return caption
+    paras = caption.rstrip().split("\n\n")
+    tags = [paras.pop()] if paras and paras[-1].lstrip().startswith("#") else []
+    return "\n\n".join(paras + [step["caption"]] + tags)
+
+
 def concat(parts, out: Path, tmp: Path):
     lst = tmp / "list.txt"
     lst.write_text("".join(f"file '{p}'\n" for p in parts))
@@ -277,9 +306,14 @@ def render_day(day, lib):
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
+    step_key = next_step_key(day)
+    step = NEXT_STEPS[step_key]
+    day = dict(day, caption=with_next_step(day["caption"], step))
     with tempfile.TemporaryDirectory(dir=paths.WORK) as td:
         tmp = Path(td)
         slots = day["slots"]
+        if day["kind"] != "reel" and not any(sl.get("text") == step["title"] for sl in slots):
+            slots = slots + [{"style": "card", "text": step["title"], "body": step["body"]}]
         if day["kind"] == "reel":
             parts = []
             for i, sl in enumerate(slots):
@@ -292,6 +326,9 @@ def render_day(day, lib):
                 else:
                     photo_segment(still_of(it, 0, tmp), sl["dur"], REEL, sl["text"], seg, big=(i == 0), zoom_in=(i % 2 == 0))
                 parts.append(seg)
+            end = tmp / "seg_next.mp4"
+            still_segment(card(REEL, step["title"], step["body"]), 3.0, end, tmp)
+            parts.append(end)
             concat(parts, out / "reel.mp4", tmp)
             first = items[slots[0]["item"]]
             cov = cover_fit(still_of(first, slots[0].get("start", 0), tmp), REEL).convert("RGBA")
@@ -320,6 +357,7 @@ def render_day(day, lib):
     (out / "caption.txt").write_text(day["caption"] + "\n")
     (out / "post.json").write_text(json.dumps(
         {k: day[k] for k in ("date", "kind", "template", "name", "pillar", "why", "checks", "slots") if k in day}
+        | {"next_step": step_key}
         | {"sources": {s["item"]: items[s["item"]]["name"] for s in day["slots"] if s.get("item")},
            "audio_note": "Add a song in the Instagram app before posting." if day.get("audio") != "natural"
            else "Uses the real creek sound from the clips. You can still add soft music in the app."},
