@@ -236,17 +236,19 @@ TEMPLATES = [
      "tags": ["#christmaswedding", "#winterwedding"]},
 
     {"id": "winter_creek", "kind": R, "pillar": "stay", "name": "What does winter look like at the creek?",
-     "why": "Winter getaway for couples, not weddings. Speaks to why people need a break, then the offer.",
+     "why": "Winter getaway for couples, framed as a gift from the family. Kelsey's own voice, then the offer.",
      "scenes": [
-         ("What does winter look like at the creek?", ["animals", "snow"], 3.0),
-         ("Maybe the holidays feel heavy this year", ["creek", "scenery"], 3.2),
-         ("Maybe it's been a hard year", ["hot_tub"], 2.4),
-         ("Or there's something big to celebrate", ["couple"], 2.0),
+         ("What does winter look like at the creek?", ["animals", "snow"], 2.7),
+         ("Maybe the holidays are hard this year", ["yurt"], 2.6),
+         ("Maybe you just need a break", ["hot_tub"], 2.4),
+         ("Or there's something big to celebrate", ["cottage"], 2.8),
          ("Coffee and nowhere to be", ["breakfast"], 1.7),
-         ("Snuggle up, unplug and just be together", ["fireplace"], 3.5),
-         ("30% off weeknights through January 31", ["animals", "snow"], 3.6),
+         ("Feed for our sweet animals at check in", ["animals", "snow"], 3.0),
+         ("A little gift from our family to yours", ["cottage"], 2.3),
+         ("I can't wait to see you on the creek", ["fireplace"], 1.9),
+         ("Weeknights 30% off. Weekends 15% off.", ["fireplace"], 1.9),
      ],
-     "caption": "What does winter look like at the creek? Just the two of you. A fire going, coffee with nowhere to be, and the hot tub with the creek right there.\n\nMaybe the holidays feel heavy this year. Maybe it's been a hard year and you need a break. Or maybe you have something big to celebrate. Either way, come snuggle up, unplug and just be together.\n\nRight now weeknights are 30% off through January 31. Send us a message and we'll get you here!",
+     "caption": "What does winter look like at the creek? It's quiet. It's a fire going in your cabin, coffee with nowhere to be, and the hot tub with the creek right there.\n\nMaybe the holidays are hard this year. Maybe it's been a long year and you just need a break. Or maybe there's something big to celebrate. Whatever it is, our family wants to give you this. Time to snuggle up, unplug and just be together.\n\nAnd of course there are s'mores, plus animal feed at check in so you can go love on our sweet animals.\n\nWeeknights are 30% off and weekends are 15% off through January 31. I can't wait to see you on the creek!",
      "tags": ["#couplesgetaway", "#wintergetaway", "#wncmountains"]},
 
     # -------------------------------------------------------------- CAROUSELS
