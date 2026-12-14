@@ -244,9 +244,10 @@ TEMPLATES = [
          ("Or there's something big to celebrate", ["couple"], 2.0),
          ("Coffee and nowhere to be", ["breakfast"], 1.7),
          ("Snuggle up, unplug and just be together", ["fireplace"], 3.5),
-         ("Weekday and winter discounts until January", ["animals", "snow"], 2.8),
+         ("15% off weeknights", ["animals", "snow"], 2.0),
+         ("Plus another 15% off through January 31", ["animals", "snow"], 2.15),
      ],
-     "caption": "What does winter look like at the creek? Just the two of you. A fire going, coffee with nowhere to be, and the hot tub with the creek right there.\n\nMaybe the holidays feel heavy this year. Maybe it's been a hard year and you need a break. Or maybe you have something big to celebrate. Either way, come snuggle up, unplug and just be together.\n\nWe're running a weekday and winter discount until January. Send us a message and we'll get you here!",
+     "caption": "What does winter look like at the creek? Just the two of you. A fire going, coffee with nowhere to be, and the hot tub with the creek right there.\n\nMaybe the holidays feel heavy this year. Maybe it's been a hard year and you need a break. Or maybe you have something big to celebrate. Either way, come snuggle up, unplug and just be together.\n\nRight now weeknights are 15% off, plus another 15% off with our winter deal, through January 31. Send us a message and we'll get you here!",
      "tags": ["#couplesgetaway", "#wintergetaway", "#wncmountains"]},
 
     # -------------------------------------------------------------- CAROUSELS
