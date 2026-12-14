@@ -235,6 +235,22 @@ TEMPLATES = [
      "caption": "Christmas and your wedding, all in one. You're here for four days with everyone you love, so it feels more like a holiday vacation than a wedding day. Slow mornings by the fire, saying good morning to the donkeys, the hot tub looking out at the creek, then vows by the water and a warm room full of candlelight.\n\nWould you get married here at Christmas?",
      "tags": ["#christmaswedding", "#winterwedding"]},
 
+    {"id": "winter_creek", "kind": R, "pillar": "seasons", "name": "What does winter look like at the creek?",
+     "why": "Follow up to the winter reel. Answers the question with the cozy side: snow, fires, coffee, hot tub, Christmas lights.",
+     "scenes": [
+         ("What does winter look like at the creek?", ["animals", "snow"], 3.0),
+         ("Quiet mornings by the fire", ["fireplace"], 2.8),
+         ("Coffee for two", ["breakfast"], 1.8),
+         ("The creek, nice and quiet", ["creek", "scenery"], 2.8),
+         ("A hot tub with a view", ["hot_tub"], 2.4),
+         ("Christmas trees in the hall", ["decor", "reception"], 2.8),
+         ("Candlelight everywhere", ["decor"], 2.8),
+         ("And a kiss under the lights", ["couple"], 1.8),
+         ("This is winter at Brown Mountain.", ["couple", "reception"], 3.2),
+     ],
+     "caption": "What does winter look like at the creek? Snow on the donkeys, fires going in the cabins, coffee for two, the hot tub with the creek right there, and Christmas trees and candlelight for your wedding. Four days of it, like a holiday vacation with everyone you love.\n\nWe have 2 weekends left in December 2027. Send us a message if you want one!",
+     "tags": ["#christmaswedding", "#winterwedding"]},
+
     # -------------------------------------------------------------- CAROUSELS
     {"id": "c_included", "kind": C, "pillar": "included", "name": "Everything that's included",
      "why": "Save worthy list post. Saves tell Instagram it is valuable.",

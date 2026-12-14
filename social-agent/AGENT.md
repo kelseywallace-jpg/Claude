@@ -86,3 +86,8 @@ Tell her straight: how many days are ready, which ones need her eyes (the
   which also lets her add music.
 - It does not add music. Business accounts can only use Instagram's
   commercial sound library, and that is chosen in the app.
+
+## After Kelsey posts something
+
+Add it to `work/plan.json` as a day with `"status": "posted"` and its clip ids in
+`slots`, so the planner treats those clips as recently used and does not rerun them.
