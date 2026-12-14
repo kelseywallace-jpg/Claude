@@ -54,7 +54,8 @@ def match(item, slot, t, first_or_last):
     best = 0.0
     for i, tag in enumerate(wanted):
         if tag in item["tagset"]:
-            best = max(best, 1.0 - 0.12 * i)
+            # A real match (ceremony, kayak, decor) beats a mood match (calm, couple).
+            best = max(best, (0.7 if tag in SOFT_TAGS else 1.0) - 0.12 * i)
     if not best:
         if set(wanted) <= SOFT_TAGS and any(tag in item["tagset"] for tag in FALLBACK_TAGS):
             best = 0.25
@@ -69,7 +70,7 @@ def match(item, slot, t, first_or_last):
             s += 0.2
     if slot["style"] == "photo":
         s += 0.15 if item["kind"] == "photo" else 0
-    if item["kind"] == "video" and item.get("dur", 0) < need_seconds(t, slot):
+    if item["kind"] == "video" and item.get("dur", 0) < 0.7 * need_seconds(t, slot):
         return None
     if first_or_last and item["hero"]:
         s += 0.3
@@ -107,29 +108,48 @@ def best_window(item, seconds, used):
 
 def fill(t, pool, recent_ids, clip_ranges):
     slots = slots_of(t)
-    used_here, total, filled = set(), 0.0, []
     n = len(slots)
+    options = []
     for k, slot in enumerate(slots):
         if slot["style"] in ("card", "list"):
+            options.append(None)
+            continue
+        c = []
+        for iid, it in pool.items():
+            if iid in recent_ids:
+                continue
+            sc = match(it, slot, t, k in (0, n - 1))
+            if sc is not None:
+                c.append((sc, iid))
+        if not c:
+            return None, slot
+        options.append(sorted(c, reverse=True))
+    # Fill the scarcest scenes first so a common scene never steals the only
+    # clip a specific scene could use.
+    order = sorted((k for k in range(n) if options[k]), key=lambda k: len(options[k]))
+    chosen, used_here = {}, set()
+    for k in order:
+        pick = next(((sc, iid) for sc, iid in options[k] if iid not in used_here), None)
+        if not pick:
+            return None, slots[k]
+        chosen[k] = pick
+        used_here.add(pick[1])
+    total, filled = 0.0, []
+    for k, slot in enumerate(slots):
+        if k not in chosen:
             filled.append(dict(slot, item=None))
             continue
-        cands = []
-        for iid, it in pool.items():
-            if iid in used_here or iid in recent_ids:
-                continue
-            s = match(it, slot, t, k in (0, n - 1))
-            if s is not None:
-                cands.append((s, iid))
-        if not cands:
-            return None, slot
-        s, iid = max(cands)
-        used_here.add(iid)
-        total += s
+        sc, iid = chosen[k]
+        total += sc
         it = pool[iid]
-        rec = dict(slot, item=iid, kind=it["kind"], score=round(s, 2))
+        rec = dict(slot, item=iid, kind=it["kind"], score=round(sc, 2))
         if it["kind"] == "video" and slot["style"] in ("scene", "video"):
-            sec = need_seconds(t, slot)
-            rec["start"] = best_window(it, sec, clip_ranges.get(iid, []))
+            need = need_seconds(t, slot)
+            if it["dur"] < need + 0.2:   # short phone clip: shorten the scene to fit
+                slow = need < slot.get("dur", need)
+                rec["dur"] = round((it["dur"] - 0.2) * (2 if slow else 1), 2)
+                need = it["dur"] - 0.2
+            rec["start"] = best_window(it, need, clip_ranges.get(iid, []))
         elif it["kind"] == "video":  # still frame for a photo slide
             rec["start"] = best_window(it, 0.5, clip_ranges.get(iid, []))
         filled.append(rec)
@@ -170,27 +190,26 @@ def make_plan(start: str, days: int, kinds_override=None):
         prev_pillars = [h.get("pillar") for h in history[-2:]]
         week = kinds_override or WEEK
         want = week[day.weekday() % len(week)]
-        order = [want] + [k for k in ("reel", "carousel", "combo") if k != want]
         choice = None
         # Fresh templates first, in today's format, then any format. Only repeat a
         # template (with different footage) once it has rested at least two weeks.
+        # Fresh templates first; only repeat one (with different footage) after it has
+        # rested two weeks. Today's format gets a head start, but a post that fits the
+        # footage clearly better wins, which matters when a batch is small.
         for gap_days in (TEMPLATE_GAP, REPEAT_MIN):
-            for kind in order:
-                best = None
-                for t in TEMPLATES:
-                    if t["kind"] != kind or tpl_age.get(t["id"], 999) < gap_days:
-                        continue
-                    res, gap = fill(t, pool, recent_ids, clip_ranges)
-                    if not res:
-                        missing.update(gap["tags"][:1])
-                        continue
-                    sc = res["score"] - (0.3 if t["pillar"] in prev_pillars else 0)
-                    if best is None or sc > best[0]:
-                        best = (sc, t, res)
-                if best:
-                    choice = best
-                    break
-            if choice:
+            best = None
+            for t in TEMPLATES:
+                if tpl_age.get(t["id"], 999) < gap_days:
+                    continue
+                res, gap = fill(t, pool, recent_ids, clip_ranges)
+                if not res:
+                    missing.update(gap["tags"][:1])
+                    continue
+                sc = res["score"] + (0.25 if t["kind"] == want else 0) - (0.3 if t["pillar"] in prev_pillars else 0)
+                if best is None or sc > best[0]:
+                    best = (sc, t, res)
+            if best:
+                choice = best
                 break
         if not choice:
             entry = {"date": ds, "status": "needs footage", "kind": want}

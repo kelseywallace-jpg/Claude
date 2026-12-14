@@ -116,7 +116,7 @@ TEMPLATES = [
          ("Your honeymoon starts before the wedding is even over", ["couple", "sunset"], 3.0),
          ("The honeymoon cottage is on us", ["honeymoon_cottage", "couple"], 2.8),
          ("Right here on the creek", ["creek", "scenery"], 2.4),
-         ("Wake up married", ["calm", "fog", "breakfast"], 2.4),
+         ("Wake up married", ["breakfast", "fog", "cottage"], 2.4),
          ("and take your time.", ["couple", "calm"], 3.0),
      ],
      "caption": "Every couple gets the honeymoon cottage, on us. Wake up married, make some coffee and listen to the creek for a while. Nowhere to be.",
@@ -202,6 +202,19 @@ TEMPLATES = [
      ],
      "caption": "A wedding goes by in a blur when it's all crammed into one day. Spread it out over a few days on the creek and you actually get to be there for it.",
      "tags": ["#bepresent", "#weddingweekend"]},
+
+    {"id": "winter", "kind": R, "pillar": "seasons", "name": "Who says creek weddings are just for summer?",
+     "why": "Winter footage. Names what people assume, then shows the cozy side.",
+     "scenes": [
+         ("Who says creek weddings are just for summer?", ["couple", "creek"], 3.0),
+         ("Just the two of you on the rocks", ["couple", "creek"], 2.8),
+         ("Vows by the water", ["ceremony"], 2.6),
+         ("Then everybody comes inside to warm up", ["reception", "decor"], 2.8),
+         ("Candles, greenery and a whole lot of twinkle lights", ["decor"], 3.0),
+         ("Just married.", ["couple", "reception"], 3.0),
+     ],
+     "caption": "Winter weddings on Wilson Creek hit different. A quiet moment on the rocks, vows by the water, then everyone heads inside to warm up by candlelight.\n\nWould you get married here in December?",
+     "tags": ["#winterwedding", "#mountainwedding"]},
 
     # -------------------------------------------------------------- CAROUSELS
     {"id": "c_included", "kind": C, "pillar": "included", "name": "Everything that's included",
@@ -360,19 +373,30 @@ TEMPLATES = [
      ],
      "caption": "From the animal feed at check in to the farewell breakfast on the way out. This is the whole weekend.",
      "tags": ["#weddingweekend", "#farmlife"]},
+    {"id": "x_story", "kind": X, "pillar": "multiday", "name": "Their wedding, start to finish",
+     "why": "Walks one real wedding in order. Works with any single wedding's footage.",
+     "slides": [
+         {"style": "video", "text": "Their wedding at Brown Mountain, start to finish", "tags": ["couple", "creek"], "dur": 5},
+         {"style": "video", "text": "Vows by the creek", "tags": ["ceremony"], "dur": 3},
+         {"style": "video", "text": "The room", "tags": ["decor", "reception"], "dur": 4},
+         {"style": "video", "text": "The entrance", "tags": ["reception", "joy"], "dur": 4},
+         {"style": "video", "text": "The rest of the night", "tags": ["night", "candid", "group"], "dur": 4},
+         {"style": "card", "text": "Which part would you want to relive?", "body": "Where adventure meets romance"},
+     ],
+     "caption": "One wedding, start to finish. A moment on the rocks, vows by the creek, and a room full of candlelight and the people they love.",
+     "tags": ["#weddingday", "#winterwedding"]},
 ]
 
 # Weekly rhythm. Reels reach new people (68K of last month's views came from
 # reels, mostly non followers), carousels earn saves from followers.
 WEEK = [R, C, R, X, R, C, R]
 
-FALLBACK_TAGS = ["scenery", "creek", "candid", "couple", "calm"]
+FALLBACK_TAGS = ["scenery", "candid", "couple", "calm", "joy", "group"]
 
 # Mood tags. A scene that only asks for these can borrow any pretty shot.
 # A scene that names a real thing (kayaks, the bar, the farm) only gets
 # footage that actually shows it, so posts never show one thing and say another.
-SOFT_TAGS = {"scenery", "creek", "calm", "joy", "candid", "group", "couple", "sunset",
-             "fog", "aerial", "night"}
+SOFT_TAGS = {"scenery", "calm", "joy", "candid", "group", "couple"}
 
 
 def by_id(tid):
