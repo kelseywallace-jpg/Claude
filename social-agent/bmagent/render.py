@@ -1,0 +1,327 @@
+"""Turn planned days into finished files: reel.mp4 + cover.jpg, carousel slides,
+or mixed carousels (video and photo slides), plus caption.txt."""
+
+import json
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+from . import paths
+from .brand import COLORS, NAME, TAGLINE
+
+FPS = 30
+REEL = (1080, 1920)
+FEED = (1080, 1350)
+X264 = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "-r", str(FPS)]
+AAC = ["-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2"]
+
+
+def sh(cmd, **kw):
+    r = subprocess.run(cmd, capture_output=True, **kw)
+    if r.returncode:
+        raise RuntimeError(f"ffmpeg failed: {' '.join(map(str, cmd[:12]))}...\n{r.stderr.decode()[-1500:]}")
+    return r
+
+
+# ---------------------------------------------------------------- text
+def font(name, size, var=None):
+    f = ImageFont.truetype(str(paths.FONTS / name), size)
+    if var:
+        try:
+            f.set_variation_by_name(var)
+        except Exception:
+            pass
+    return f
+
+
+def wrap(draw, text, f, maxw):
+    words, lines, cur = text.split(), [], ""
+    for w in words:
+        t = (cur + " " + w).strip()
+        if draw.textlength(t, font=f) <= maxw or not cur:
+            cur = t
+        else:
+            lines.append(cur)
+            cur = w
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def balanced(draw, text, f, maxw):
+    """Wrap, then narrow the box until the lines are as even as possible."""
+    lines = wrap(draw, text, f, maxw)
+    if len(lines) < 2:
+        return lines
+    w = maxw
+    while w > maxw * 0.45:
+        trial = wrap(draw, text, f, w - 10)
+        if len(trial) > len(lines):
+            break
+        w -= 10
+        lines = trial
+    return lines
+
+
+def text_layer(size, text, top=0.17, big=False, scrim=False):
+    """Thin white condensed text in the upper third with a soft shadow, the
+    same look as the 1M view reel. Returns an RGBA image."""
+    W, H = size
+    layer = Image.new("RGBA", size, (0, 0, 0, 0))
+    if scrim:
+        g = Image.new("L", (1, 256))
+        for y in range(256):
+            g.putpixel((0, y), int(130 * max(0, 1 - y / 255) ** 1.6))
+        mask = Image.new("L", size, 0)
+        mask.paste(g.resize((W, int(H * 0.55))), (0, 0))
+        layer = Image.composite(Image.new("RGBA", size, (0, 0, 0, 255)), layer, mask)
+    if not text:
+        return layer
+    d = ImageDraw.Draw(layer)
+    sz = int(W * (0.083 if big else 0.072))
+    while True:
+        f = font("Oswald.ttf", sz, "Regular")
+        lines = balanced(d, text, f, W * 0.82)
+        if len(lines) <= 4 or sz < 40:
+            break
+        sz -= 4
+    lh = int(sz * 1.16)
+    y0 = int(H * top)
+    # Two soft shadows: a wide glow for bright skies and a tight one for crisp edges.
+    for blur, alpha, dy in ((16, 150, 2), (3, 170, 2)):
+        shadow = Image.new("RGBA", size, (0, 0, 0, 0))
+        sd = ImageDraw.Draw(shadow)
+        for i, ln in enumerate(lines):
+            x = (W - d.textlength(ln, font=f)) / 2
+            sd.text((x, y0 + i * lh + dy), ln, font=f, fill=(0, 0, 0, alpha), stroke_width=4 if blur > 5 else 0)
+        layer = Image.alpha_composite(layer, shadow.filter(ImageFilter.GaussianBlur(blur)))
+    d = ImageDraw.Draw(layer)
+    for i, ln in enumerate(lines):
+        x = (W - d.textlength(ln, font=f)) / 2
+        d.text((x, y0 + i * lh), ln, font=f, fill=(255, 255, 255, 255))
+    return layer
+
+
+# ---------------------------------------------------------------- images
+def focus_x(im, crop_frac):
+    """Where to crop a wide shot: the busiest, sharpest stretch of the frame
+    (usually the people), pulled a little toward the middle."""
+    import numpy as np
+    g = np.asarray(im.convert("L").resize((200, 120)), dtype=np.float32)
+    energy = np.abs(np.diff(g, axis=1)).sum(axis=0) + np.abs(np.diff(g, axis=0))[:, :-1].sum(axis=0)
+    n = len(energy)
+    win = max(1, int(round(n * crop_frac)))
+    best, bx = -1, (n - win) / 2
+    for x in range(0, n - win + 1):
+        centre_pull = 1 - 0.35 * abs((x + win / 2) / n - 0.5)
+        e = energy[x:x + win].sum() * centre_pull
+        if e > best:
+            best, bx = e, x
+    return bx / n
+
+
+def cover_fit(im, size, focus_y=0.45):
+    W, H = size
+    s = max(W / im.width, H / im.height)
+    nw, nh = max(W, round(im.width * s)), max(H, round(im.height * s))
+    fx = focus_x(im, W / nw) if nw > W * 1.05 else None
+    im = im.resize((nw, nh), Image.LANCZOS)
+    x = int(fx * nw) if fx is not None else (nw - W) // 2
+    x = min(max(0, x), nw - W)
+    y = int(min(max(0, nh * focus_y - H / 2), nh - H))
+    return im.crop((x, y, x + W, y + H))
+
+
+def still_of(item, start, tmp: Path) -> Image.Image:
+    if item["kind"] == "photo":
+        return Image.open(item["render"]).convert("RGB")
+    f = tmp / f"still_{item['id']}_{start}.jpg"
+    sh(["ffmpeg", "-v", "error", "-y", "-ss", f"{item.get('t0', 0) + start + 0.3:.2f}", "-i", item["src"], "-frames:v", "1", "-q:v", "2", str(f)])
+    return Image.open(f).convert("RGB")
+
+
+def card(size, title, body="", items=None):
+    W, H = size
+    im = Image.new("RGB", size, COLORS["cream"])
+    d = ImageDraw.Draw(im)
+    ink, gold = COLORS["creek"], COLORS["gold"]
+    if items:
+        tf = font("Gloock-Regular.ttf", 76)
+        y = int(H * 0.14)
+        for ln in wrap(d, title, tf, W * 0.8):
+            d.text((W * 0.1, y), ln, font=tf, fill=ink)
+            y += 92
+        d.rectangle([W * 0.1, y + 18, W * 0.1 + 120, y + 24], fill=gold)
+        y += 80
+        bf = font("Manrope.ttf", 48, "SemiBold")
+        for it in items:
+            d.ellipse([W * 0.1, y + 18, W * 0.1 + 18, y + 36], fill=gold)
+            for j, ln in enumerate(wrap(d, it, bf, W * 0.72)):
+                d.text((W * 0.1 + 44, y), ln, font=bf, fill=ink)
+                y += 62
+            y += 34
+    else:
+        sz = 92
+        while True:
+            tf = font("Gloock-Regular.ttf", sz)
+            lines = wrap(d, title, tf, W * 0.8)
+            if len(lines) <= 4 or sz <= 56:
+                break
+            sz -= 6
+        lh = int(sz * 1.18)
+        bf = font("Manrope.ttf", 42, "SemiBold")
+        blines = wrap(d, body, bf, W * 0.78) if body else []
+        total = len(lines) * lh + (60 + len(blines) * 56 if blines else 0)
+        y = (H - total) / 2 - 40
+        for ln in lines:
+            d.text(((W - d.textlength(ln, font=tf)) / 2, y), ln, font=tf, fill=ink)
+            y += lh
+        if blines:
+            d.rectangle([W / 2 - 60, y + 22, W / 2 + 60, y + 28], fill=gold)
+            y += 60
+            for ln in blines:
+                d.text(((W - d.textlength(ln, font=bf)) / 2, y), ln, font=bf, fill=ink)
+                y += 56
+    ff = font("Manrope.ttf", 26, "Bold")
+    foot = NAME.upper()
+    d.text(((W - d.textlength(foot, font=ff)) / 2, H - 90), foot, font=ff, fill=ink)
+    return im
+
+
+# ---------------------------------------------------------------- video
+def video_segment(item, start, dur, size, text, out: Path, tmp: Path, big=False,
+                  slow=False, natural=False, top=0.17, scrim=False):
+    W, H = size
+    png = tmp / f"txt_{out.stem}.png"
+    text_layer(size, text, top=top, big=big, scrim=scrim).save(png)
+    src_len = dur / 2 if slow else dur
+    start = item.get("t0", 0) + start
+    aspect = item["w"] / max(1, item["h"])
+    pre = "setpts=2.0*PTS," if slow else ""
+    if aspect > (W / H) * 1.6:   # wide shot: slow pan across instead of a hard center crop
+        crop = f"scale=-2:{H},crop={W}:{H}:x='(iw-ow)*(0.3+0.4*t/{dur:.2f})':y=0"
+    elif aspect > W / H * 1.05:   # wider than the frame: crop toward the subject
+        fr = tmp / f"probe_{out.stem}.jpg"
+        sh(["ffmpeg", "-v", "error", "-y", "-ss", f"{start + src_len / 2:.2f}", "-i", item["src"], "-frames:v", "1", str(fr)])
+        sw = H * aspect
+        fx = focus_x(Image.open(fr), W / sw)
+        crop = f"scale=-2:{H},crop={W}:{H}:x='min(iw-ow,max(0,{fx:.4f}*iw))':y=0"
+    else:
+        crop = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}"
+    vf = f"[0:v]{pre}fps={FPS},{crop},setsar=1[v];[1:v]format=rgba,fade=in:st=0.1:d=0.3:alpha=1[t];[v][t]overlay=0:0,format=yuv420p[vo]"
+    cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{start:.2f}", "-t", f"{src_len + 0.1:.2f}", "-i", item["src"],
+           "-loop", "1", "-t", f"{dur:.2f}", "-i", str(png)]
+    if natural and item.get("audio"):
+        af = ("atempo=0.5," if slow else "") + f"volume=0.9,afade=in:d=0.25,afade=out:st={max(0, dur - 0.3):.2f}:d=0.3"
+        vf += f";[0:a]{af},aresample=48000[ao]"
+        amap = "[ao]"
+    else:
+        cmd += ["-f", "lavfi", "-t", f"{dur:.2f}", "-i", "anullsrc=r=48000:cl=stereo"]
+        amap = "2:a"
+    cmd += ["-filter_complex", vf, "-map", "[vo]", "-map", amap, "-t", f"{dur:.2f}", *X264, *AAC, str(out)]
+    sh(cmd)
+
+
+def photo_segment(img: Image.Image, dur, size, text, out: Path, big=False, zoom_in=True, top=0.17):
+    """Smooth Ken Burns push on a still, drawn frame by frame for sub pixel motion."""
+    W, H = size
+    base = cover_fit(img, (int(W * 1.12), int(H * 1.12)))
+    BW, BH = base.size
+    txt = text_layer(size, text, top=top, big=big)
+    n = int(round(dur * FPS))
+    cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
+           "-i", "-", "-f", "lavfi", "-t", f"{dur:.2f}", "-i", "anullsrc=r=48000:cl=stereo",
+           "-map", "0:v", "-map", "1:a", "-t", f"{dur:.2f}", *X264, *AAC, str(out)]
+    p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
+    for i in range(n):
+        pr = i / max(1, n - 1)
+        pr = pr * pr * (3 - 2 * pr) * 0.6 + pr * 0.4   # gentle ease
+        z = 1 + 0.09 * (pr if zoom_in else 1 - pr)
+        cw, ch = BW / z, BH / z
+        cx, cy = BW / 2, BH * 0.47
+        x0 = min(max(0.0, cx - cw / 2), BW - cw)
+        y0 = min(max(0.0, cy - ch / 2), BH - ch)
+        box = (x0, y0, x0 + cw, y0 + ch)
+        fr = base.transform((W, H), Image.EXTENT, box, Image.BICUBIC).convert("RGBA")
+        a = min(1.0, max(0.0, (i / FPS - 0.1) / 0.3))
+        if a > 0:
+            t = txt if a >= 1 else Image.blend(Image.new("RGBA", size, (0, 0, 0, 0)), txt, a)
+            fr = Image.alpha_composite(fr, t)
+        p.stdin.write(fr.convert("RGB").tobytes())
+    p.stdin.close()
+    err = p.stderr.read()
+    if p.wait():
+        raise RuntimeError(err.decode()[-1500:])
+
+
+def concat(parts, out: Path, tmp: Path):
+    lst = tmp / "list.txt"
+    lst.write_text("".join(f"file '{p}'\n" for p in parts))
+    sh(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy",
+        "-movflags", "+faststart", str(out)])
+
+
+# ---------------------------------------------------------------- posts
+def folder_for(day):
+    return paths.OUT / f"{day['date']}_{day.get('template', 'empty')}"
+
+
+def render_day(day, lib):
+    if day.get("status") != "planned":
+        return None
+    items = lib["items"]
+    out = folder_for(day)
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    with tempfile.TemporaryDirectory(dir=paths.WORK) as td:
+        tmp = Path(td)
+        slots = day["slots"]
+        if day["kind"] == "reel":
+            parts = []
+            for i, sl in enumerate(slots):
+                it = items[sl["item"]]
+                seg = tmp / f"seg_{i:02d}.mp4"
+                if it["kind"] == "video":
+                    video_segment(it, sl.get("start", 0), sl["dur"], REEL, sl["text"], seg, tmp, big=(i == 0),
+                                  slow=day.get("slow") and it.get("fps", 30) >= 50 or False,
+                                  natural=day.get("audio") == "natural")
+                else:
+                    photo_segment(still_of(it, 0, tmp), sl["dur"], REEL, sl["text"], seg, big=(i == 0), zoom_in=(i % 2 == 0))
+                parts.append(seg)
+            concat(parts, out / "reel.mp4", tmp)
+            first = items[slots[0]["item"]]
+            cov = cover_fit(still_of(first, slots[0].get("start", 0), tmp), REEL).convert("RGBA")
+            cov = Image.alpha_composite(cov, text_layer(REEL, slots[0]["text"], big=True))
+            cov.convert("RGB").save(out / "cover.jpg", quality=92)
+        else:
+            sd = out / "slides"
+            sd.mkdir()
+            for i, sl in enumerate(slots, 1):
+                st = sl["style"]
+                big = i == 1
+                if st == "card":
+                    card(FEED, sl["text"], sl.get("body", "")).save(sd / f"{i:02d}.jpg", quality=93)
+                elif st == "list":
+                    card(FEED, sl["text"], items=sl.get("items", [])).save(sd / f"{i:02d}.jpg", quality=93)
+                elif st == "video":
+                    it = items[sl["item"]]
+                    dur = min(float(sl.get("dur", 4)), max(1.0, it["dur"] - sl.get("start", 0) - 0.2))
+                    video_segment(it, sl.get("start", 0), dur, FEED, sl["text"], sd / f"{i:02d}.mp4", tmp,
+                                  big=big, top=0.1, scrim=bool(sl["text"]))
+                else:
+                    it = items[sl["item"]]
+                    im = cover_fit(still_of(it, sl.get("start", 0), tmp), FEED).convert("RGBA")
+                    im = Image.alpha_composite(im, text_layer(FEED, sl["text"], top=0.09, big=big, scrim=bool(sl["text"])))
+                    im.convert("RGB").save(sd / f"{i:02d}.jpg", quality=93)
+    (out / "caption.txt").write_text(day["caption"] + "\n")
+    (out / "post.json").write_text(json.dumps(
+        {k: day[k] for k in ("date", "kind", "template", "name", "pillar", "why", "checks", "slots") if k in day}
+        | {"sources": {s["item"]: items[s["item"]]["name"] for s in day["slots"] if s.get("item")},
+           "audio_note": "Add a song in the Instagram app before posting." if day.get("audio") != "natural"
+           else "Uses the real creek sound from the clips. You can still add soft music in the app."},
+        indent=1))
+    return out
