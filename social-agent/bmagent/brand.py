@@ -23,6 +23,9 @@ FACTS = {
     "yurts": "Riverfront yurts, each with its own hot tub",
     "bonfires": "Bonfires on the beach",
     "wifi": "WiFi only around the Rock Pavilion, not in the cabins or yurts",
+    "christmas": "December weddings feel like Christmas and a wedding together: four days on site, like a holiday vacation",
+    # Time sensitive. Kelsey said this on 2026-12-14. Check with her before reusing.
+    "dec2027_open": "As of Dec 14, 2026: 2 weekends still available in December 2027",
 }
 
 # Voice rules. The checker in voice.py enforces the mechanical ones.
