@@ -26,7 +26,8 @@ FACTS = {
     "christmas": "December weddings feel like Christmas and a wedding together: four days on site, like a holiday vacation",
     # Time sensitive. Kelsey said this on 2026-12-14. Check with her before reusing.
     "smores": "Stays come with s'mores (Kelsey, Dec 14, 2026).",
-    "cafe": "There is a cafe on site. It makes a torched s'mores drink (Kelsey, Dec 15, 2026). Ask Kelsey for its name, hours and menu before saying more.",
+    "cafe": "Opening this winter (2026-27, exact date not given yet): the new Resort Cafe, inside the resort, open 8:30am to 5pm, serving heartier meals. It does breakfast delivery, so guests can have breakfast without leaving their yurt. It makes a torched s'mores drink (Kelsey, Dec 15, 2026).",
+    "picnic_basket": "Opening this winter alongside the Resort Cafe: The Picnic Basket. It is the resort check-in and a resting place for lovers of nature, first daters, adventurers, mountain hikers and kayakers, with grab and go food (Kelsey, Dec 15, 2026). Not yet confirmed: opening date, its hours, whether non-guests can stop in, and whether breakfast delivery reaches cottages too. Ask Kelsey before claiming any of these.",
     "winter_weeknights": "As of Dec 14, 2026: weeknights are 30% off and weekends 15% off through Jan 31, 2027 (15% weeknight discount plus a 15% winter deal). Expires; check before reusing.",
     "dec2027_open": "As of Dec 14, 2026: 2 weekends still available in December 2027",
 }
