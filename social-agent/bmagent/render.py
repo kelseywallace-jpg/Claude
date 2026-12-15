@@ -168,6 +168,15 @@ def card(size, title, body="", items=None):
         while True:
             tf = font("Gloock-Regular.ttf", sz)
             lines = balanced(d, title, tf, W * 0.8)
+            # Two short sentences read best one per line.
+            sents = [x.strip() for x in title.replace(". ", ".\n").split("\n") if x.strip()]
+            if 1 < len(sents) <= 3:
+                if all(d.textlength(x, font=tf) <= W * 0.84 for x in sents):
+                    lines = sents
+                    break
+                if sz > 68:
+                    sz -= 6
+                    continue
             if len(lines) <= 4 or sz <= 56:
                 break
             sz -= 6
@@ -312,8 +321,12 @@ def render_day(day, lib):
     with tempfile.TemporaryDirectory(dir=paths.WORK) as td:
         tmp = Path(td)
         slots = day["slots"]
-        if day["kind"] != "reel" and not any(sl.get("text") == step["title"] for sl in slots):
-            slots = slots + [{"style": "card", "text": step["title"], "body": step["body"]}]
+        if day["kind"] != "reel" and not any(step["body"] in (sl.get("text", "") + sl.get("body", "")) for sl in slots):
+            if slots and slots[-1].get("style") == "card":
+                # Closing card already there: put the next step under its line, no second card.
+                slots = slots[:-1] + [dict(slots[-1], body=step["body"])]
+            else:
+                slots = slots + [{"style": "card", "text": step["title"], "body": step["body"]}]
         if day["kind"] == "reel":
             parts = []
             for i, sl in enumerate(slots):
