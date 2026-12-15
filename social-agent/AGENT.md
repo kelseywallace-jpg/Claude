@@ -99,8 +99,8 @@ renderer adds it on its own: a cream end card on reels (3 seconds), a last
 slide on carousels and combos, and a line above the hashtags in the caption.
 The wording lives in `NEXT_STEPS` in `bmagent/brand.py`:
 
-- `wedding` (the default): Weddings, then Availability on brownmountainbeach.com,
-  and message us for the wedding guide with pricing.
+- `wedding` (the default): click Weddings on brownmountainbeach.com. That page is
+  the wedding guide (pricing and what's included), and Availability shows open dates.
 - `stay`: Book Your Stay Now on brownmountainbeach.com.
 
 A template that sells a stay instead of a wedding sets `"next_step": "stay"`.

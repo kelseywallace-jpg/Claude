@@ -53,8 +53,8 @@ WEBSITE = "brownmountainbeach.com"
 NEXT_STEPS = {
     "wedding": {
         "title": "Is your date still open?",
-        "body": "See wedding availability at brownmountainbeach.com",
-        "caption": "Want to see if your date is open? Go to brownmountainbeach.com and click Weddings, then Availability. If you'd like our wedding guide with pricing, send us a message and we'll send it right over.",
+        "body": "Pricing and open dates at brownmountainbeach.com",
+        "caption": "Want to see pricing and if your date is open? Go to brownmountainbeach.com and click Weddings. Our wedding guide with pricing and everything that's included is right there, and Availability shows which dates are still open.",
     },
     "stay": {
         "title": "Come stay on the creek",
