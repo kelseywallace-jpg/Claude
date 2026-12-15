@@ -26,6 +26,7 @@ FACTS = {
     "christmas": "December weddings feel like Christmas and a wedding together: four days on site, like a holiday vacation",
     # Time sensitive. Kelsey said this on 2026-12-14. Check with her before reusing.
     "smores": "Stays come with s'mores (Kelsey, Dec 14, 2026).",
+    "cafe": "There is a cafe on site. It makes a torched s'mores drink (Kelsey, Dec 15, 2026). Ask Kelsey for its name, hours and menu before saying more.",
     "winter_weeknights": "As of Dec 14, 2026: weeknights are 30% off and weekends 15% off through Jan 31, 2027 (15% weeknight discount plus a 15% winter deal). Expires; check before reusing.",
     "dec2027_open": "As of Dec 14, 2026: 2 weekends still available in December 2027",
 }
