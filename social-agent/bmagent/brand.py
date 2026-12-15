@@ -31,13 +31,30 @@ FACTS = {
 }
 
 # Voice rules. The checker in voice.py enforces the mechanical ones.
+# Sources, read these before writing anything new (Kelsey's Google Drive):
+#   "brownmountainbrain.md"        id 1cI7FFIc-ayYaxdBEM2ZUZHL_rrcxtoXaz1v0dTjMSEQ  (section 2, How we sound)
+#   "2028 BMBR Wedding Guide.pdf"  in Venue Operations, id 1Ilo1t-6hois83O2lQtNZ2Edwlz90wrLh
+#   "The Art of Hospitality.mp4"   id 1RkcjQ5iCW6gbVERku3O7S_9lIHbsz0Ku (transcript via Drive)
+#   brownmountainbeach.com/who-we-are/ (her own writing and the "our why" video)
+# Anything from 2026 (guide, prices, video) is obsolete. Do not use it.
 VOICE = [
-    "Sound like Kelsey: warm, excited, real. Talk like a person, not an ad.",
-    "No em dashes or en dashes. Use a period or a comma.",
-    "Nothing over the top that a human would never say.",
-    "Short lines on screen. One idea per line.",
-    "Name what couples expect, then show what they don't think about (the 1M reel formula).",
-    "Only claim things listed in FACTS.",
+    "Write as Kelsey, first person, a person and not a business. She invites you to sit down before she sells anything.",
+    "Sell the creek first: unplugging, being in nature, simply being together for several days. Feelings before facts.",
+    "The why: life is hard, people are worn out, and they come to the creek to heal, unplug and reconnect with their people. "
+    "Disconnect to reconnect. Hospitality with heart. People are never just a number here.",
+    "Her real lines, use them: 'There's something about being completely unplugged, immersed in nature, and simply being together.' "
+    "'Come in, set your things down, and let the creek do the rest.' 'It's a unique concept, I know!' "
+    "'8 rushed hours, packed with stress and a blur of hellos and goodbyes.' 'Find your people and love them hard.' "
+    "'Joy is in the details.' 'the farm with the sweetest animals' 'slow mornings with coffee and a walk to the farm' "
+    "'late nights at the fire with s'mores' 'don't worry' 'of course' 'y'all' 'See you on the Creek!'",
+    "She writes the way she talks. Sentences can run into each other. Start with And, But, So, Now. Y'all is on brand.",
+    "Warm and specific beats polished and general. If you would not say it out loud on the phone, do not type it.",
+    "Never type a price in a post. Paint the weekend, the website carries the money.",
+    "Never treat the weekday package as the budget option. It is the exact same thing, and weekdays tend to be intimate and so special.",
+    "Never promise cell service. We do not have it and we are proud of it.",
+    "No ad slogans, no 'Because X. Because Y.' lists, nothing that sounds like a brand deck.",
+    "No em dashes or en dashes. Exclamation points are welcome, just do not stack them.",
+    "Only claim things listed in FACTS or the Brain. If it is not there, ask Kelsey.",
 ]
 
 BANNED_PHRASES = [
@@ -52,14 +69,14 @@ BANNED_PHRASES = [
 WEBSITE = "brownmountainbeach.com"
 NEXT_STEPS = {
     "wedding": {
-        "title": "Is your date still open?",
-        "body": "Pricing and open dates at brownmountainbeach.com",
-        "caption": "Want to see pricing and if your date is open? Go to brownmountainbeach.com and click Weddings. Our wedding guide with pricing and everything that's included is right there, and Availability shows which dates are still open.",
+        "title": "Come see us on the creek",
+        "body": "Open dates, pricing and tours at brownmountainbeach.com",
+        "caption": "Want to see it for yourself? Go to brownmountainbeach.com and click Weddings. Open dates, pricing and tours are all right there (and don't worry, we can make the tour virtual too). Either way, I'll see you on the Creek!",
     },
     "stay": {
         "title": "Come stay on the creek",
         "body": "See open dates and book at brownmountainbeach.com",
-        "caption": "To see open dates and book your stay, go to brownmountainbeach.com and click Book Your Stay Now.",
+        "caption": "To see open dates and book, go to brownmountainbeach.com and click Book Your Stay Now. I'll see you on the Creek!",
     },
 }
 DEFAULT_NEXT_STEP = "wedding"

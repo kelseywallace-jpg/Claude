@@ -106,3 +106,14 @@ The wording lives in `NEXT_STEPS` in `bmagent/brand.py`:
 A template that sells a stay instead of a wedding sets `"next_step": "stay"`.
 `agent.py check` fails if a template names a next step that does not exist.
 Instagram captions cannot hold links, so always name the website and the button.
+
+## Sound like Kelsey (read before writing anything)
+
+Kelsey said generic copy is "too AI. Not personal. Not telling our story." Before
+writing captions or on-screen text, read the sources listed at the top of
+`VOICE` in `bmagent/brand.py`: the Brown Mountain Brain (section 2, How we sound),
+the 2028 wedding guide in Venue Operations, The Art of Hospitality transcript and
+her Who We Are page. Anything from 2026 is obsolete; never use it.
+
+Write as Kelsey, first person. Sell the creek and the feeling first, then the
+practical bits, then the next step. Use her real lines. Never type a price.
