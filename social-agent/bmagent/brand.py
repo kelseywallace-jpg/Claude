@@ -55,6 +55,9 @@ VOICE = [
     "Never promise cell service. We do not have it and we are proud of it.",
     "No ad slogans, no 'Because X. Because Y.' lists, nothing that sounds like a brand deck.",
     "No em dashes or en dashes. Exclamation points are welcome, just do not stack them.",
+    "Her family's story is part of Brown Mountain (Kelsey, Dec 15, 2026). Tell it in her words: the family came to the creek "
+    "for rejuvenation, unplugging and a different sort of life, found healing there, and are the caretakers of this place. "
+    "Use only what she has published on the Who We Are page or said directly. Ask her before sharing anything about her children.",
     "Only claim things listed in FACTS or the Brain. If it is not there, ask Kelsey.",
 ]
 
