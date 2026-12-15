@@ -34,7 +34,8 @@ FACTS = {
 # Sources, read these before writing anything new (Kelsey's Google Drive):
 #   "brownmountainbrain.md"        id 1cI7FFIc-ayYaxdBEM2ZUZHL_rrcxtoXaz1v0dTjMSEQ  (section 2, How we sound)
 #   "2028 BMBR Wedding Guide.pdf"  in Venue Operations, id 1Ilo1t-6hois83O2lQtNZ2Edwlz90wrLh
-#   "The Art of Hospitality.mp4"   id 1RkcjQ5iCW6gbVERku3O7S_9lIHbsz0Ku (transcript via Drive)
+#   "The Art of Hospitality.mp4"   id 1RkcjQ5iCW6gbVERku3O7S_9lIHbsz0Ku (transcript via Drive). Kelsey speaks
+#                                  all of it except the short "my name is Leah" staff intro.
 #   brownmountainbeach.com/who-we-are/ (her own writing and the "our why" video)
 # Anything from 2026 (guide, prices, video) is obsolete. Do not use it.
 VOICE = [
