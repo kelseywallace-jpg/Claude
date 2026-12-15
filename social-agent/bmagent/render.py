@@ -76,7 +76,11 @@ def text_layer(size, text, top=0.17, big=False, scrim=False):
         for y in range(256):
             g.putpixel((0, y), int(130 * max(0, 1 - y / 255) ** 1.6))
         mask = Image.new("L", size, 0)
-        mask.paste(g.resize((W, int(H * 0.55))), (0, 0))
+        band = g.resize((W, int(H * 0.55)))
+        if top > 0.5:   # text sits low: darken from the bottom up instead
+            mask.paste(band.transpose(Image.FLIP_TOP_BOTTOM), (0, H - band.size[1]))
+        else:
+            mask.paste(band, (0, 0))
         layer = Image.composite(Image.new("RGBA", size, (0, 0, 0, 255)), layer, mask)
     if not text:
         return layer
@@ -364,8 +368,8 @@ def render_day(day, lib):
                                   big=big, top=0.1, scrim=bool(sl["text"]))
                 else:
                     it = items[sl["item"]]
-                    im = cover_fit(still_of(it, sl.get("start", 0), tmp), FEED).convert("RGBA")
-                    im = Image.alpha_composite(im, text_layer(FEED, sl["text"], top=0.09, big=big, scrim=bool(sl["text"])))
+                    im = cover_fit(still_of(it, sl.get("start", 0), tmp), FEED, sl.get("focus_y", 0.45)).convert("RGBA")
+                    im = Image.alpha_composite(im, text_layer(FEED, sl["text"], top=sl.get("text_top", 0.09), big=big, scrim=bool(sl["text"])))
                     im.convert("RGB").save(sd / f"{i:02d}.jpg", quality=93)
     (out / "caption.txt").write_text(day["caption"] + "\n")
     (out / "post.json").write_text(json.dumps(
