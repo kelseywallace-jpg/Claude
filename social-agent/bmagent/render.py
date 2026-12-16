@@ -341,7 +341,7 @@ def render_day(day, lib):
                                   slow=day.get("slow") and it.get("fps", 30) >= 50 or False,
                                   natural=day.get("audio") == "natural")
                 else:
-                    photo_segment(still_of(it, 0, tmp), sl["dur"], REEL, sl["text"], seg, big=(i == 0), zoom_in=(i % 2 == 0))
+                    photo_segment(still_of(it, 0, tmp), sl["dur"], REEL, sl["text"], seg, big=(i == 0), zoom_in=(i % 2 == 0), top=sl.get("text_top", 0.17))
                 parts.append(seg)
             end = tmp / "seg_next.mp4"
             still_segment(card(REEL, step["title"], step["body"]), 3.0, end, tmp)
