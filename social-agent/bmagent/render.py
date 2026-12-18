@@ -362,8 +362,8 @@ def next_step_key(day):
 
 def with_next_step(caption: str, step: dict) -> str:
     """Put the next steps line just above the hashtags, once."""
-    if step["caption"] in caption:
-        return caption
+    if step["caption"] in caption or "brownmountainbeach.com" in caption:
+        return caption   # already says where to go next
     paras = caption.rstrip().split("\n\n")
     tags = [paras.pop()] if paras and paras[-1].lstrip().startswith("#") else []
     return "\n\n".join(paras + [step["caption"]] + tags)
