@@ -24,6 +24,8 @@ FACTS = {
     "bonfires": "Bonfires on the beach",
     "wifi": "WiFi only around the Rock Pavilion, not in the cabins or yurts",
     "christmas": "December weddings feel like Christmas and a wedding together: four days on site, like a holiday vacation",
+    "december_feel": "Kelsey (Dec 18, 2026): December on the creek gives a cozy Christmas feel without it being too cold. Say it her way; never state temperatures.",
+    "photo_credit_ajawhite": "Jack & Kelsie's Dec 5, 2026 wedding photos are by @ajawhitephotography. Credit them on every post that uses them. Kelsey cleared the couple, their guests' kids and the L.L.Bean Bootmobile for posting (Dec 18, 2026).",
     # Time sensitive. Kelsey said this on 2026-12-14. Check with her before reusing.
     "smores": "Stays come with s'mores (Kelsey, Dec 14, 2026).",
     "cafe": "Opening this winter (2026-27, exact date not given yet): the new Resort Cafe, inside the resort, open 8:30am to 5pm, serving heartier meals. It does breakfast delivery, so guests can have breakfast without leaving their yurt. It makes a torched s'mores drink (Kelsey, Dec 15, 2026).",

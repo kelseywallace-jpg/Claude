@@ -160,7 +160,7 @@ def wavy_rule(d, cx, y, width, color, amp=5, period=46, thick=3):
     d.line(pts, fill=color, width=thick, joint="curve")
 
 
-def site_card(size, title, body="", photo=None):
+def site_card(size, title, body="", photo=None, focus_y=0.5):
     """Closing slide in the website's style: photo up top with a wavy bottom edge,
     then her line in Cormorant italic on warm paper."""
     W, H = size
@@ -169,7 +169,7 @@ def site_card(size, title, body="", photo=None):
     top = 0
     if photo is not None:
         ph = int(H * 0.46)
-        pic = cover_fit(photo, (W, ph), 0.5)
+        pic = cover_fit(photo, (W, ph), focus_y)
         mask = Image.new("L", (W, ph), 0)
         md = ImageDraw.Draw(mask)
         edge = [(x, ph - 34 + 16 * math.sin(2 * math.pi * x / (W * 0.9) + 0.6)) for x in range(0, W + 1, 4)]
@@ -417,7 +417,7 @@ def render_day(day, lib):
                 big = i == 1
                 if st == "card":
                     pic = still_of(items[sl["item"]], sl.get("start", 0), tmp) if sl.get("item") else None
-                    site_card(FEED, sl["text"], sl.get("body", ""), pic).save(sd / f"{i:02d}.jpg", quality=93)
+                    site_card(FEED, sl["text"], sl.get("body", ""), pic, sl.get("focus_y", 0.5)).save(sd / f"{i:02d}.jpg", quality=93)
                 elif st == "list":
                     card(FEED, sl["text"], items=sl.get("items", [])).save(sd / f"{i:02d}.jpg", quality=93)
                 elif st == "video":
