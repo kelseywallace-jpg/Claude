@@ -390,6 +390,8 @@ def as_reel(day, lib):
         else:
             dur = 3.0 if i == 0 else 2.6
         slots.append({"item": sl["item"], "start": sl.get("start", 0), "dur": round(dur, 2), "text": sl.get("text", ""), "text_top": top})
+    if slots and not day.get("end_card", True) and slots[-1]["dur"] < 3.5:
+        slots[-1]["dur"] = 3.5   # no end card after it, so give the last line time to read
     card = next((s for s in day["slots"] if s.get("style") == "card"), None)
     return dict(day, kind="reel", template=day.get("template", "empty") + "_reel", slots=slots,
                 end_title=card["text"] if card else None)
@@ -415,7 +417,7 @@ def render_day(day, lib):
     with tempfile.TemporaryDirectory(dir=paths.WORK) as td:
         tmp = Path(td)
         slots = day["slots"]
-        if day["kind"] != "reel" and not any(step["body"] in (sl.get("text", "") + sl.get("body", "")) for sl in slots):
+        if day["kind"] != "reel" and day.get("end_card", True) and not any(step["body"] in (sl.get("text", "") + sl.get("body", "")) for sl in slots):
             if slots and slots[-1].get("style") == "card":
                 # Closing card already there: put the next step under its line, no second card.
                 slots = slots[:-1] + [dict(slots[-1], body=step["body"])]
@@ -433,9 +435,10 @@ def render_day(day, lib):
                 else:
                     photo_segment(still_of(it, 0, tmp), sl["dur"], REEL, sl["text"], seg, big=(i == 0), zoom_in=(i % 2 == 0), top=sl.get("text_top", 0.17))
                 parts.append(seg)
-            end = tmp / "seg_next.mp4"
-            still_segment(site_card(REEL, day.get("end_title") or step["title"], step["body"]), 3.0, end, tmp)
-            parts.append(end)
+            if day.get("end_card", True):
+                end = tmp / "seg_next.mp4"
+                still_segment(site_card(REEL, day.get("end_title") or step["title"], step["body"]), 3.0, end, tmp)
+                parts.append(end)
             concat(parts, out / "reel.mp4", tmp)
             first = items[slots[0]["item"]]
             cov = cover_fit(still_of(first, slots[0].get("start", 0), tmp), REEL).convert("RGBA")
