@@ -2,6 +2,7 @@
 or mixed carousels (video and photo slides), plus caption.txt."""
 
 import json
+import math
 import shutil
 import subprocess
 import tempfile
@@ -146,6 +147,61 @@ def still_of(item, start, tmp: Path) -> Image.Image:
     sh(["ffmpeg", "-v", "error", "-y", "-ss", f"{item.get('t0', 0) + start + 0.3:.2f}", "-i", item["src"], "-frames:v", "1", "-q:v", "2", str(f)])
     return Image.open(f).convert("RGB")
 
+
+
+# The website's look: warm off-white, Cormorant Garamond, olive and brown ink,
+# photos with a soft wavy edge and a hand drawn wavy rule (brownmountainbeach.com, Dec 2026).
+SITE = {"paper": (255, 250, 246), "olive": (78, 84, 28), "ink": (69, 69, 43),
+        "brown": (96, 67, 40), "rule": (166, 157, 80)}
+
+
+def wavy_rule(d, cx, y, width, color, amp=5, period=46, thick=3):
+    pts = [(cx - width / 2 + x, y + amp * math.sin(2 * math.pi * x / period)) for x in range(0, int(width) + 1, 2)]
+    d.line(pts, fill=color, width=thick, joint="curve")
+
+
+def site_card(size, title, body="", photo=None):
+    """Closing slide in the website's style: photo up top with a wavy bottom edge,
+    then her line in Cormorant italic on warm paper."""
+    W, H = size
+    im = Image.new("RGB", size, SITE["paper"])
+    d = ImageDraw.Draw(im)
+    top = 0
+    if photo is not None:
+        ph = int(H * 0.46)
+        pic = cover_fit(photo, (W, ph), 0.5)
+        mask = Image.new("L", (W, ph), 0)
+        md = ImageDraw.Draw(mask)
+        edge = [(x, ph - 34 + 16 * math.sin(2 * math.pi * x / (W * 0.9) + 0.6)) for x in range(0, W + 1, 4)]
+        md.polygon([(0, 0), (W, 0)] + edge[::-1], fill=255)
+        im.paste(pic.convert("RGB"), (0, 0), mask)
+        top = ph - 10
+    sz = 96 if photo is None else 84
+    while True:
+        tf = font("CormorantGaramond-MediumItalic.ttf", sz)
+        lines = balanced(d, title, tf, W * 0.80)
+        if len(lines) <= (4 if photo is None else 3) or sz <= 60:
+            break
+        sz -= 4
+    lh = int(sz * 1.12)
+    bf = font("CormorantGaramond-Medium.ttf", 44)
+    blines = balanced(d, body, bf, W * 0.74) if body else []
+    total = len(lines) * lh + (70 + len(blines) * 54 if blines else 0)
+    room_top, room_bot = top + 40, H - 150
+    y = room_top + (room_bot - room_top - total) / 2
+    for ln in lines:
+        d.text(((W - d.textlength(ln, font=tf)) / 2, y), ln, font=tf, fill=SITE["ink"])
+        y += lh
+    if blines:
+        wavy_rule(d, W / 2, y + 30, 220, SITE["rule"])
+        y += 70
+        for ln in blines:
+            d.text(((W - d.textlength(ln, font=bf)) / 2, y), ln, font=bf, fill=SITE["brown"])
+            y += 54
+    ff = font("CormorantGaramond-Medium.ttf", 30)
+    spaced = " ".join(NAME.upper())   # letterspaced, like the site's small caps
+    d.text(((W - d.textlength(spaced, font=ff)) / 2, H - 100), spaced, font=ff, fill=SITE["olive"])
+    return im
 
 def card(size, title, body="", items=None):
     W, H = size
@@ -344,7 +400,7 @@ def render_day(day, lib):
                     photo_segment(still_of(it, 0, tmp), sl["dur"], REEL, sl["text"], seg, big=(i == 0), zoom_in=(i % 2 == 0), top=sl.get("text_top", 0.17))
                 parts.append(seg)
             end = tmp / "seg_next.mp4"
-            still_segment(card(REEL, step["title"], step["body"]), 3.0, end, tmp)
+            still_segment(site_card(REEL, step["title"], step["body"]), 3.0, end, tmp)
             parts.append(end)
             concat(parts, out / "reel.mp4", tmp)
             first = items[slots[0]["item"]]
@@ -358,7 +414,8 @@ def render_day(day, lib):
                 st = sl["style"]
                 big = i == 1
                 if st == "card":
-                    card(FEED, sl["text"], sl.get("body", "")).save(sd / f"{i:02d}.jpg", quality=93)
+                    pic = still_of(items[sl["item"]], sl.get("start", 0), tmp) if sl.get("item") else None
+                    site_card(FEED, sl["text"], sl.get("body", ""), pic).save(sd / f"{i:02d}.jpg", quality=93)
                 elif st == "list":
                     card(FEED, sl["text"], items=sl.get("items", [])).save(sd / f"{i:02d}.jpg", quality=93)
                 elif st == "video":
