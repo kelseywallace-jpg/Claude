@@ -365,6 +365,24 @@ def concat(parts, out: Path, tmp: Path):
 
 
 # ---------------------------------------------------------------- posts
+def as_reel(day, lib):
+    """The same story as a carousel, cut as a 9:16 reel for Instagram Reels and TikTok.
+    Text sits high or mid frame, clear of TikTok's caption and buttons at the bottom."""
+    items = lib["items"]
+    slots = []
+    for i, sl in enumerate(s for s in day["slots"] if s.get("style") != "card" and s.get("item")):
+        it = items[sl["item"]]
+        top = 0.62 if sl.get("text_top", 0.17) > 0.5 else 0.17
+        if it["kind"] == "video":
+            dur = min(float(sl.get("dur", 3.0)), max(1.0, it["dur"] - sl.get("start", 0) - 0.2))
+        else:
+            dur = 3.0 if i == 0 else 2.6
+        slots.append({"item": sl["item"], "start": sl.get("start", 0), "dur": round(dur, 2), "text": sl.get("text", ""), "text_top": top})
+    card = next((s for s in day["slots"] if s.get("style") == "card"), None)
+    return dict(day, kind="reel", template=day.get("template", "empty") + "_reel", slots=slots,
+                end_title=card["text"] if card else None)
+
+
 def folder_for(day):
     return paths.OUT / f"{day['date']}_{day.get('template', 'empty')}"
 
@@ -397,12 +415,12 @@ def render_day(day, lib):
                 if it["kind"] == "video":
                     video_segment(it, sl.get("start", 0), sl["dur"], REEL, sl["text"], seg, tmp, big=(i == 0),
                                   slow=day.get("slow") and it.get("fps", 30) >= 50 or False,
-                                  natural=day.get("audio") == "natural")
+                                  natural=day.get("audio") == "natural", top=sl.get("text_top", 0.17))
                 else:
                     photo_segment(still_of(it, 0, tmp), sl["dur"], REEL, sl["text"], seg, big=(i == 0), zoom_in=(i % 2 == 0), top=sl.get("text_top", 0.17))
                 parts.append(seg)
             end = tmp / "seg_next.mp4"
-            still_segment(site_card(REEL, step["title"], step["body"]), 3.0, end, tmp)
+            still_segment(site_card(REEL, day.get("end_title") or step["title"], step["body"]), 3.0, end, tmp)
             parts.append(end)
             concat(parts, out / "reel.mp4", tmp)
             first = items[slots[0]["item"]]

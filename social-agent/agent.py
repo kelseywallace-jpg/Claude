@@ -73,6 +73,10 @@ def cmd_render(a):
         print(f"rendering {d['date']} {d['kind']} {d['name']}", flush=True)
         out = render_day(d, lib)
         print(f"   -> {out}")
+        if d["kind"] == "carousel" and d.get("reel", True):
+            from bmagent.render import as_reel
+            out = render_day(as_reel(d, lib), lib)
+            print(f"   -> {out} (reel for Instagram and TikTok)")
     print(f"review page: {build()}")
 
 

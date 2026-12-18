@@ -16,6 +16,7 @@ FACTS = {
     "setup_team": "On day one a whole team helps you organize, puts up your stuff and gets to work for you",
     "honeymoon": "The honeymoon cottage is comped",
     "sleeps": "85 people sleep on site",
+    "lodging": "Kelsey (Dec 18, 2026): 10 cabins and 10 yurts on site, sleeping up to 85",
     "farm": "There is a farm. At check in you get animal feed and can go see the animals and walk around",
     "gear": "Tubes, kayaks, canoes and stand up paddleboards are all included",
     "team": "The wedding team, cleanup and bartenders are included",
@@ -156,5 +157,5 @@ TAGS = {
 FLAGS = {
     "hero": "a scroll stopping shot, use first or last",
     "skip": "do not use (screenshot, blurry, private, pocket video, bad framing)",
-    "faces": "identifiable guests up close (only post if you have permission)",
+    "faces": "identifiable guests up close. Kelsey (Dec 18, 2026): assume everyone she films is OK being posted; guests know she is shooting",
 }
