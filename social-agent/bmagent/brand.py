@@ -18,7 +18,7 @@ FACTS = {
     "sleeps": "85 people sleep on site",
     "lodging": "Kelsey (Dec 18, 2026): 10 cabins and 10 yurts on site, sleeping up to 85",
     "yurt_sizes": "Kelsey (Dec 18, 2026): yurts sleep 2 to 8 people, depending on the size you choose",
-    "grounds_map": "Kelsey (Dec 18, 2026): people can DM her for a map of the grounds to see the whole layout. Send the clean map 'BMBR Resort Map with Birds Nest.jpg' (Google Drive, folder 'Google Drive Wedding'). Do NOT send '2027 Map of Property.pdf' to the public: it carries a nightly price and a couples-only note.",
+    "grounds_map": "Kelsey (Dec 18, 2026): people can DM her for a map of the grounds to see the whole layout. She chose to send the map with the pricing breakdown: '2027 Map of Property.pdf' (Google Drive, in each couple's Resources folder). Prices go in DMs only, never in a public post.",
     "farm": "There is a farm. At check in you get animal feed and can go see the animals and walk around",
     "gear": "Tubes, kayaks, canoes and stand up paddleboards are all included",
     "team": "The wedding team, cleanup and bartenders are included",
