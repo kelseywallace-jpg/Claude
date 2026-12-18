@@ -176,7 +176,8 @@ def site_card(size, title, body="", photo=None):
         md.polygon([(0, 0), (W, 0)] + edge[::-1], fill=255)
         im.paste(pic.convert("RGB"), (0, 0), mask)
         top = ph - 10
-    sz = 96 if photo is None else 84
+    tall = H > W * 1.5
+    sz = (128 if tall else 96) if photo is None else 84
     while True:
         tf = font("CormorantGaramond-MediumItalic.ttf", sz)
         lines = balanced(d, title, tf, W * 0.80)
@@ -184,9 +185,10 @@ def site_card(size, title, body="", photo=None):
             break
         sz -= 4
     lh = int(sz * 1.12)
-    bf = font("CormorantGaramond-Medium.ttf", 44)
+    bsz = 56 if tall and photo is None else 44
+    bf = font("CormorantGaramond-Medium.ttf", bsz)
     blines = balanced(d, body, bf, W * 0.74) if body else []
-    total = len(lines) * lh + (70 + len(blines) * 54 if blines else 0)
+    total = len(lines) * lh + (70 + len(blines) * int(bsz * 1.25) if blines else 0)
     room_top, room_bot = top + 40, H - 150
     y = room_top + (room_bot - room_top - total) / 2
     for ln in lines:
@@ -197,7 +199,7 @@ def site_card(size, title, body="", photo=None):
         y += 70
         for ln in blines:
             d.text(((W - d.textlength(ln, font=bf)) / 2, y), ln, font=bf, fill=SITE["brown"])
-            y += 54
+            y += int(bsz * 1.25)
     ff = font("CormorantGaramond-Medium.ttf", 30)
     spaced = " ".join(NAME.upper())   # letterspaced, like the site's small caps
     d.text(((W - d.textlength(spaced, font=ff)) / 2, H - 100), spaced, font=ff, fill=SITE["olive"])
