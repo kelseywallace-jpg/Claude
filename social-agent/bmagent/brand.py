@@ -49,7 +49,7 @@ VOICE = [
     "'Come in, set your things down, and let the creek do the rest.' 'It's a unique concept, I know!' "
     "'8 rushed hours, packed with stress and a blur of hellos and goodbyes.' 'Find your people and love them hard.' "
     "'Joy is in the details.' 'the farm with the sweetest animals' 'slow mornings with coffee and a walk to the farm' "
-    "'late nights at the fire with s'mores' 'don't worry' 'of course' 'y'all' 'See you on the Creek!'",
+    "'late nights at the fire with s'mores' 'Hey! It's Kelsey, the one behind the screen.' 'this is why we do what we do here on the creek' 'don't worry' 'of course' 'y'all' 'See you on the Creek!'",
     "She writes the way she talks. Sentences can run into each other. Start with And, But, So, Now. Y'all is on brand.",
     "Warm and specific beats polished and general. If you would not say it out loud on the phone, do not type it.",
     "Never type a price in a post. Paint the weekend, the website carries the money.",
