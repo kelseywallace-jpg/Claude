@@ -189,7 +189,7 @@ def site_card(size, title, body="", photo=None, focus_y=0.5):
         im.paste(pic.convert("RGB"), (0, 0), mask)
         top = ph - 10
     tall = H > W * 1.5
-    sz = (128 if tall else 96) if photo is None else 84
+    sz = (128 if tall else 96) if photo is None else (104 if tall else 84)
     while True:
         tf = font("CormorantGaramond-MediumItalic.ttf", sz)
         lines = balanced(d, title, tf, W * 0.80)
@@ -197,7 +197,7 @@ def site_card(size, title, body="", photo=None, focus_y=0.5):
             break
         sz -= 4
     lh = int(sz * 1.12)
-    bsz = 56 if tall and photo is None else 44
+    bsz = 56 if tall and photo is None else (50 if tall else 44)
     bf = font("CormorantGaramond-Medium.ttf", bsz)
     blines = balanced(d, body, bf, W * 0.74) if body else []
     total = len(lines) * lh + (70 + len(blines) * int(bsz * 1.25) if blines else 0)
@@ -394,7 +394,10 @@ def as_reel(day, lib):
         slots[-1]["dur"] = 3.5   # no end card after it, so give the last line time to read
     card = next((s for s in day["slots"] if s.get("style") == "card"), None)
     return dict(day, kind="reel", template=day.get("template", "empty") + "_reel", slots=slots,
-                end_title=card["text"] if card else None)
+                end_title=card["text"] if card else None,
+                end_item=card.get("item") if card else None,
+                end_start=card.get("start", 0) if card else 0,
+                end_focus=card.get("focus_y", 0.5) if card else 0.5)
 
 
 def folder_for(day):
@@ -437,7 +440,8 @@ def render_day(day, lib):
                 parts.append(seg)
             if day.get("end_card", True):
                 end = tmp / "seg_next.mp4"
-                still_segment(site_card(REEL, day.get("end_title") or step["title"], step["body"]), 3.0, end, tmp)
+                pic = still_of(items[day["end_item"]], day.get("end_start", 0), tmp) if day.get("end_item") else None
+                still_segment(site_card(REEL, day.get("end_title") or step["title"], step["body"], pic, day.get("end_focus", 0.5)), 3.5, end, tmp)
                 parts.append(end)
             concat(parts, out / "reel.mp4", tmp)
             first = items[slots[0]["item"]]
