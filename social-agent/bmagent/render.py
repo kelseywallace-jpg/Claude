@@ -67,11 +67,22 @@ def balanced(draw, text, f, maxw):
     return lines
 
 
+# Overlay font styles. A day can pick one with "font"; render_day sets TEXT_FONT.
+TEXT_FONTS = {
+    "oswald": ("Oswald.ttf", "Regular", 1.0),          # thin condensed, the 1M view reel look
+    "garamond": ("CormorantGaramond-MediumItalic.ttf", None, 1.3),  # the website's serif italic
+    "gloock": ("Gloock-Regular.ttf", None, 1.0),       # bold editorial serif
+    "manrope": ("Manrope.ttf", "Bold", 0.9),           # clean rounded sans
+}
+TEXT_FONT = "oswald"
+
+
 def text_layer(size, text, top=0.17, big=False, scrim=False):
     """Thin white condensed text in the upper third with a soft shadow, the
     same look as the 1M view reel. Returns an RGBA image."""
     W, H = size
     layer = Image.new("RGBA", size, (0, 0, 0, 0))
+    scrim = scrim or (bool(text) and TEXT_FONT == "garamond")   # thin serif needs a soft fade behind it
     if scrim:
         g = Image.new("L", (1, 256))
         for y in range(256):
@@ -86,9 +97,10 @@ def text_layer(size, text, top=0.17, big=False, scrim=False):
     if not text:
         return layer
     d = ImageDraw.Draw(layer)
-    sz = int(W * (0.083 if big else 0.072))
+    fname, fvar, scale = TEXT_FONTS.get(TEXT_FONT, TEXT_FONTS["oswald"])
+    sz = int(W * (0.083 if big else 0.072) * scale)
     while True:
-        f = font("Oswald.ttf", sz, "Regular")
+        f = font(fname, sz, fvar)
         lines = balanced(d, text, f, W * 0.82)
         if len(lines) <= 4 or sz < 40:
             break
@@ -100,13 +112,13 @@ def text_layer(size, text, top=0.17, big=False, scrim=False):
         shadow = Image.new("RGBA", size, (0, 0, 0, 0))
         sd = ImageDraw.Draw(shadow)
         for i, ln in enumerate(lines):
-            x = (W - d.textlength(ln, font=f)) / 2
-            sd.text((x, y0 + i * lh + dy), ln, font=f, fill=(0, 0, 0, alpha), stroke_width=4 if blur > 5 else 0)
+            x = (W - d.textlength(ln, font=f, features=["lnum"])) / 2
+            sd.text((x, y0 + i * lh + dy), ln, font=f, fill=(0, 0, 0, alpha), stroke_width=4 if blur > 5 else 0, features=["lnum"])
         layer = Image.alpha_composite(layer, shadow.filter(ImageFilter.GaussianBlur(blur)))
     d = ImageDraw.Draw(layer)
     for i, ln in enumerate(lines):
-        x = (W - d.textlength(ln, font=f)) / 2
-        d.text((x, y0 + i * lh), ln, font=f, fill=(255, 255, 255, 255))
+        x = (W - d.textlength(ln, font=f, features=["lnum"])) / 2
+        d.text((x, y0 + i * lh), ln, font=f, fill=(255, 255, 255, 255), features=["lnum"])
     return layer
 
 
@@ -388,6 +400,8 @@ def folder_for(day):
 
 
 def render_day(day, lib):
+    global TEXT_FONT
+    TEXT_FONT = day.get("font", "oswald")
     if day.get("status") != "planned":
         return None
     items = lib["items"]
