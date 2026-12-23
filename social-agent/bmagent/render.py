@@ -192,7 +192,7 @@ def site_card(size, title, body="", photo=None, focus_y=0.5):
     sz = (128 if tall else 96) if photo is None else (104 if tall else 84)
     while True:
         tf = font("CormorantGaramond-MediumItalic.ttf", sz)
-        lines = balanced(d, title, tf, W * 0.80)
+        lines = [ln for part in title.split("\n") for ln in balanced(d, part, tf, W * 0.80)]
         if len(lines) <= (4 if photo is None else 3) or sz <= 60:
             break
         sz -= 4
