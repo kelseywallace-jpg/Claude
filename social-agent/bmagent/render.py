@@ -72,6 +72,7 @@ TEXT_FONTS = {
     "oswald": ("Oswald.ttf", "Regular", 1.0),          # thin condensed, the 1M view reel look
     "garamond": ("CormorantGaramond-MediumItalic.ttf", None, 1.3),  # the website's serif italic
     "gloock": ("Gloock-Regular.ttf", None, 1.0),       # bold editorial serif
+    "box": ("Manrope.ttf", "Bold", 0.9),               # TikTok native: black text on white boxes (box_layer)
     "manrope": ("Manrope.ttf", "Bold", 0.9),           # clean rounded sans
 }
 TEXT_FONT = "oswald"
@@ -81,6 +82,8 @@ def text_layer(size, text, top=0.17, big=False, scrim=False):
     """Thin white condensed text in the upper third with a soft shadow, the
     same look as the 1M view reel. Returns an RGBA image."""
     W, H = size
+    if TEXT_FONT == "box":
+        return box_layer(size, text, top, big)
     layer = Image.new("RGBA", size, (0, 0, 0, 0))
     scrim = scrim or (bool(text) and TEXT_FONT == "garamond")   # thin serif needs a soft fade behind it
     if scrim:
@@ -119,6 +122,30 @@ def text_layer(size, text, top=0.17, big=False, scrim=False):
     for i, ln in enumerate(lines):
         x = (W - d.textlength(ln, font=f, features=["lnum"])) / 2
         d.text((x, y0 + i * lh), ln, font=f, fill=(255, 255, 255, 255), features=["lnum"])
+    return layer
+
+
+def box_layer(size, text, top=0.17, big=False):
+    """Native TikTok caption look: black words on white rounded boxes, one per line."""
+    W, H = size
+    layer = Image.new("RGBA", size, (0, 0, 0, 0))
+    if not text:
+        return layer
+    d = ImageDraw.Draw(layer)
+    sz = int(W * (0.056 if big else 0.05))
+    f = font("Manrope.ttf", sz, "Bold")
+    lines = [ln for part in text.split("\n") for ln in balanced(d, part, f, W * 0.78)]
+    pad_x, pad_y = int(sz * 0.45), int(sz * 0.22)
+    lh = int(sz * 1.18) + 2 * pad_y - 6
+    y0 = int(H * top)
+    for i, ln in enumerate(lines):
+        tw = d.textlength(ln, font=f, features=["lnum"])
+        x = (W - tw) / 2
+        y = y0 + i * lh
+        d.rounded_rectangle([x - pad_x, y - pad_y, x + tw + pad_x, y + sz * 1.18 + pad_y], radius=int(sz * 0.3), fill=(255, 255, 255, 245))
+    for i, ln in enumerate(lines):
+        tw = d.textlength(ln, font=f, features=["lnum"])
+        d.text(((W - tw) / 2, y0 + i * lh + sz * 0.02), ln, font=f, fill=(0, 0, 0, 255), features=["lnum"])
     return layer
 
 
