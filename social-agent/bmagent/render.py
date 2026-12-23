@@ -283,7 +283,7 @@ def video_segment(item, start, dur, size, text, out: Path, tmp: Path, big=False,
     src_len = dur / 2 if slow else dur
     start = item.get("t0", 0) + start
     aspect = item["w"] / max(1, item["h"])
-    pre = "setpts=2.0*PTS," if slow else ""
+    pre = ("setpts=2.0*PTS," if item.get("fps", 30) >= 50 else "minterpolate=fps=60:mi_mode=mci,setpts=2.0*PTS,") if slow else ""
     if aspect > (W / H) * 1.6:   # wide shot: slow pan across instead of a hard center crop
         crop = f"scale=-2:{H},crop={W}:{H}:x='(iw-ow)*(0.3+0.4*t/{dur:.2f})':y=0"
     elif aspect > W / H * 1.05:   # wider than the frame: crop toward the subject
@@ -386,10 +386,10 @@ def as_reel(day, lib):
         it = items[sl["item"]]
         top = 0.62 if sl.get("text_top", 0.17) > 0.5 else 0.17
         if it["kind"] == "video":
-            dur = min(float(sl.get("dur", 3.0)), max(1.0, it["dur"] - sl.get("start", 0) - 0.2))
+            dur = min(float(sl.get("dur", 3.0)), max(1.0, (2 if sl.get("slow") else 1) * (it["dur"] - sl.get("start", 0) - 0.2)))
         else:
             dur = 3.0 if i == 0 else 2.6
-        slots.append({"item": sl["item"], "start": sl.get("start", 0), "dur": round(dur, 2), "text": sl.get("text", ""), "text_top": top})
+        slots.append({"item": sl["item"], "start": sl.get("start", 0), "dur": round(dur, 2), "text": sl.get("text", ""), "text_top": top, "slow": sl.get("slow", False)})
     if slots and not day.get("end_card", True) and slots[-1]["dur"] < 3.5:
         slots[-1]["dur"] = 3.5   # no end card after it, so give the last line time to read
     card = next((s for s in day["slots"] if s.get("style") == "card"), None)
@@ -433,7 +433,7 @@ def render_day(day, lib):
                 seg = tmp / f"seg_{i:02d}.mp4"
                 if it["kind"] == "video":
                     video_segment(it, sl.get("start", 0), sl["dur"], REEL, sl["text"], seg, tmp, big=(i == 0),
-                                  slow=day.get("slow") and it.get("fps", 30) >= 50 or False,
+                                  slow=sl.get("slow") or (day.get("slow") and it.get("fps", 30) >= 50) or False,
                                   natural=day.get("audio") == "natural", top=sl.get("text_top", 0.17))
                 else:
                     photo_segment(still_of(it, 0, tmp), sl["dur"], REEL, sl["text"], seg, big=(i == 0), zoom_in=(i % 2 == 0), top=sl.get("text_top", 0.17))
@@ -463,7 +463,7 @@ def render_day(day, lib):
                     it = items[sl["item"]]
                     dur = min(float(sl.get("dur", 4)), max(1.0, it["dur"] - sl.get("start", 0) - 0.2))
                     video_segment(it, sl.get("start", 0), dur, FEED, sl["text"], sd / f"{i:02d}.mp4", tmp,
-                                  big=big, top=0.1, scrim=bool(sl["text"]))
+                                  big=big, top=0.1, scrim=bool(sl["text"]), slow=sl.get("slow", False))
                 else:
                     it = items[sl["item"]]
                     im = cover_fit(still_of(it, sl.get("start", 0), tmp), FEED, sl.get("focus_y", 0.45)).convert("RGBA")
