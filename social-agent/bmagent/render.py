@@ -72,6 +72,10 @@ TEXT_FONTS = {
     "oswald": ("Oswald.ttf", "Regular", 1.0),          # thin condensed, the 1M view reel look
     "garamond": ("CormorantGaramond-MediumItalic.ttf", None, 1.3),  # the website's serif italic
     "gloock": ("Gloock-Regular.ttf", None, 1.0),       # bold editorial serif
+    "caveat": ("Caveat.ttf", "Bold", 1.4),             # handwritten marker, personal
+    "dmserif": ("DMSerifDisplay-Italic.ttf", None, 1.05),  # chunky soft serif italic
+    "playfair": ("PlayfairDisplay-Italic.ttf", "SemiBold Italic", 0.95),  # classic holiday-card italic
+    "fraunces": ("Fraunces.ttf", "SemiBold", 0.95),    # warm rounded serif
     "box": ("Manrope.ttf", "Bold", 0.9),               # TikTok native: black text on white boxes (box_layer)
     "manrope": ("Manrope.ttf", "Bold", 0.9),           # clean rounded sans
 }
@@ -104,7 +108,7 @@ def text_layer(size, text, top=0.17, big=False, scrim=False):
     sz = int(W * (0.083 if big else 0.072) * scale)
     while True:
         f = font(fname, sz, fvar)
-        lines = balanced(d, text, f, W * 0.82)
+        lines = [ln for part in text.split("\n") for ln in balanced(d, part, f, W * 0.82)]
         if len(lines) <= 4 or sz < 40:
             break
         sz -= 4
