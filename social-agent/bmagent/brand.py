@@ -13,6 +13,7 @@ FACTS = {
     "location": "On Wilson Creek near Pisgah National Forest, Western North Carolina",
     "drive": "1 hour 30 minutes from Charlotte, 1 hour 15 minutes from Asheville",
     "multiday": "Weddings are multiple days, not one rushed day (Thursday to Sunday or Monday to Wednesday packages)",
+    "arrival": "When guests pull up, our team helps them unload, then they are off with their people: grill out, play volleyball, swim, sit by the fire (Kelsey, Dec 27, 2026). Never say their people are already there waiting",
     "setup_team": "On day one a whole team helps you organize, puts up your stuff and gets to work for you",
     "honeymoon": "The honeymoon cottage is comped",
     "sleeps": "85 people sleep on site",
