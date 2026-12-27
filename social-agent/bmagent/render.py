@@ -3,9 +3,11 @@ or mixed carousels (video and photo slides), plus caption.txt."""
 
 import json
 import math
+import os
 import shutil
 import subprocess
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -171,11 +173,12 @@ def focus_x(im, crop_frac):
     return bx / n
 
 
-def cover_fit(im, size, focus_y=0.45):
+def cover_fit(im, size, focus_y=0.45, left=None):
+    """left: where the crop starts, 0 to 1 across the photo, when the automatic pick cuts someone off."""
     W, H = size
     s = max(W / im.width, H / im.height)
     nw, nh = max(W, round(im.width * s)), max(H, round(im.height * s))
-    fx = focus_x(im, W / nw) if nw > W * 1.05 else None
+    fx = left if left is not None else focus_x(im, W / nw) if nw > W * 1.05 else None
     im = im.resize((nw, nh), Image.LANCZOS)
     x = int(fx * nw) if fx is not None else (nw - W) // 2
     x = min(max(0, x), nw - W)
@@ -307,7 +310,7 @@ def card(size, title, body="", items=None):
 
 # ---------------------------------------------------------------- video
 def video_segment(item, start, dur, size, text, out: Path, tmp: Path, big=False,
-                  slow=False, natural=False, top=0.17, scrim=False):
+                  slow=False, natural=False, top=0.17, scrim=False, held=False):
     W, H = size
     png = tmp / f"txt_{out.stem}.png"
     text_layer(size, text, top=top, big=big, scrim=scrim).save(png)
@@ -325,7 +328,8 @@ def video_segment(item, start, dur, size, text, out: Path, tmp: Path, big=False,
         crop = f"scale=-2:{H},crop={W}:{H}:x='min(iw-ow,max(0,{fx:.4f}*iw))':y=0"
     else:
         crop = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}"
-    vf = f"[0:v]{pre}fps={FPS},{crop},setsar=1[v];[1:v]format=rgba,fade=in:st=0.1:d=0.3:alpha=1[t];[v][t]overlay=0:0,format=yuv420p[vo]"
+    fade = "" if held else ",fade=in:st=0.1:d=0.3:alpha=1"   # held: same line as the last shot, no re-fade
+    vf = f"[0:v]{pre}fps={FPS},{crop},setsar=1[v];[1:v]format=rgba{fade}[t];[v][t]overlay=0:0,format=yuv420p[vo]"
     cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{start:.2f}", "-t", f"{src_len + 0.1:.2f}", "-i", item["src"],
            "-loop", "1", "-t", f"{dur:.2f}", "-i", str(png)]
     if natural and item.get("audio"):
@@ -339,10 +343,10 @@ def video_segment(item, start, dur, size, text, out: Path, tmp: Path, big=False,
     sh(cmd)
 
 
-def photo_segment(img: Image.Image, dur, size, text, out: Path, big=False, zoom_in=True, top=0.17):
+def photo_segment(img: Image.Image, dur, size, text, out: Path, big=False, zoom_in=True, top=0.17, held=False, left=None):
     """Smooth Ken Burns push on a still, drawn frame by frame for sub pixel motion."""
     W, H = size
-    base = cover_fit(img, (int(W * 1.12), int(H * 1.12)))
+    base = cover_fit(img, (int(W * 1.12), int(H * 1.12)), left=left)
     BW, BH = base.size
     txt = text_layer(size, text, top=top, big=big)
     n = int(round(dur * FPS))
@@ -360,7 +364,7 @@ def photo_segment(img: Image.Image, dur, size, text, out: Path, big=False, zoom_
         y0 = min(max(0.0, cy - ch / 2), BH - ch)
         box = (x0, y0, x0 + cw, y0 + ch)
         fr = base.transform((W, H), Image.EXTENT, box, Image.BICUBIC).convert("RGBA")
-        a = min(1.0, max(0.0, (i / FPS - 0.1) / 0.3))
+        a = 1.0 if held else min(1.0, max(0.0, (i / FPS - 0.1) / 0.3))
         if a > 0:
             t = txt if a >= 1 else Image.blend(Image.new("RGBA", size, (0, 0, 0, 0)), txt, a)
             fr = Image.alpha_composite(fr, t)
@@ -458,17 +462,22 @@ def render_day(day, lib):
             else:
                 slots = slots + [{"style": "card", "text": step["title"], "body": step["body"]}]
         if day["kind"] == "reel":
-            parts = []
-            for i, sl in enumerate(slots):
-                it = items[sl["item"]]
+            def segment(i):
+                sl, it = slots[i], items[slots[i]["item"]]
                 seg = tmp / f"seg_{i:02d}.mp4"
+                text, top = sl["text"], sl.get("text_top", 0.17)
+                # A line repeated on the next slot stays put across the cut, at the same size.
+                held = i > 0 and bool(text) and text == slots[i - 1]["text"] and top == slots[i - 1].get("text_top", 0.17)
+                big = i == 0 or (bool(text) and text == slots[0]["text"])
                 if it["kind"] == "video":
-                    video_segment(it, sl.get("start", 0), sl["dur"], REEL, sl["text"], seg, tmp, big=(i == 0),
+                    video_segment(it, sl.get("start", 0), sl["dur"], REEL, text, seg, tmp, big=big,
                                   slow=sl.get("slow") or (day.get("slow") and it.get("fps", 30) >= 50) or False,
-                                  natural=day.get("audio") == "natural", top=sl.get("text_top", 0.17))
+                                  natural=day.get("audio") == "natural", top=top, held=held)
                 else:
-                    photo_segment(still_of(it, 0, tmp), sl["dur"], REEL, sl["text"], seg, big=(i == 0), zoom_in=(i % 2 == 0), top=sl.get("text_top", 0.17))
-                parts.append(seg)
+                    photo_segment(still_of(it, 0, tmp), sl["dur"], REEL, text, seg, big=big, zoom_in=(i % 2 == 0), top=top, held=held, left=sl.get("left"))
+                return seg
+            with ThreadPoolExecutor(max_workers=max(1, min(4, os.cpu_count() or 1))) as pool:
+                parts = list(pool.map(segment, range(len(slots))))
             if day.get("end_card", True):
                 end = tmp / "seg_next.mp4"
                 pic = still_of(items[day["end_item"]], day.get("end_start", 0), tmp) if day.get("end_item") else None
